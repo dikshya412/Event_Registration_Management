@@ -42,3 +42,13 @@ def organizer_request(request):
     return render(request, 'accounts/organizer_request.html', {
         'form': form
     })
+
+@login_required
+def organizer_request_status(request):
+    requests = OrganizerRequest.objects.filter(
+        user = request.user
+    ).order_by('-requested_at')
+
+    return render(request,'accounts/organizer_request_status.html',{
+        'organizer_requests':requests
+        })
