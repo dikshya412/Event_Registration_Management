@@ -3,12 +3,15 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
 from .forms import OrganizerRequestForm
-from .models import OrganizerRequest
+from .models import OrganizerRequest,UserProfile
 
 @login_required
 def organizer_request(request):
     # only students can request orgainzer access
-    if request.user.profile.role == 'organizer':
+    profile, created = UserProfile.objects.get_or_create(
+        user = request.user
+    )
+    if profile.role == 'organizer':
         messages.info(request,"you are already an organizer.")
         return redirect('event_list')
 
