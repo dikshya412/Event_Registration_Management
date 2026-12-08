@@ -1,30 +1,19 @@
-
 {% extends "events/layout.html" %}
-
 {% block title %}Organizer Request History | CampusConnect{% endblock %}
-
 {% block content %}
 
 <section class="panel" style="max-width: 700px; margin: 30px auto;">
-
     <h1>Organizer Request History</h1>
-
     {% if organizer_requests %}
-
         {% for organizer_request in organizer_requests %}
-
             <div style="padding: 18px 0; border-bottom: 1px solid #ddd;">
-
                 <h3>Request {{ forloop.counter }}</h3>
-
                 <p>
                     <strong>Submitted:</strong>
                     {{ organizer_request.requested_at|date:"M d, Y" }}
                 </p>
-
                 <p>
                     <strong>Status:</strong>
-
                     {% if organizer_request.status == 'pending' %}
                         Pending
                     {% elif organizer_request.status == 'approved' %}
@@ -33,37 +22,28 @@
                         Rejected
                     {% endif %}
                 </p>
-
                 <p>
                     <strong>Reason:</strong>
                     {{ organizer_request.reason }}
                 </p>
-
                 {% if organizer_request.reviewed_at %}
                     <p>
                         <strong>Reviewed:</strong>
                         {{ organizer_request.reviewed_at|date:"M d, Y" }}
                     </p>
                 {% endif %}
-
             </div>
-
         {% endfor %}
-
     {% else %}
-
         <p>You haven't submitted an organizer request yet.</p>
-
         <a href="{% url 'organizer_request' %}" class="btn">
             Request Organizer Access
         </a>
-
     {% endif %}
 
     <p style="margin-top: 20px;">
         <a href="{% url 'event_list' %}">← Back to Events</a>
     </p>
-
 </section>
 
 {% endblock %}
