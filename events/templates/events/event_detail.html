@@ -1,7 +1,5 @@
 {% extends "events/layout.html" %}
-
 {% block title %}{{ event.title }} | CampusConnect{% endblock %}
-
 {% block content %}
 <div class="toolbar">
     <div>
@@ -12,12 +10,6 @@
         ← Back to Events
     </a>
 </div>
-
-{% if messages %}
-    {% for message in messages %}
-        <div class="panel" role="status">{{ message }}</div>
-    {% endfor %}
-{% endif %}
 
 <section class="panel">
     <p>{{ event.description|linebreaksbr }}</p>
@@ -30,7 +22,8 @@
         {% endif %}
         <div><strong>Venue:</strong> {{ event.venue }}</div>
         <div><strong>Organizer:</strong> {{ event.organizer.username }}</div>
-        <div><strong>Total registrations:</strong> {{ registration_count }}</div>
+        <div><strong>Seats:</strong> {{ event.seats_left }} left of {{ event.capacity }}</div>
+        <div><strong>Registration closes:</strong> {{ event.registration_closes_at|date:"M d, Y, g:i A" }}</div>
         {% if event.created_at %}
             <div><strong>Created:</strong> {{ event.created_at|date:"M d, Y" }}</div>
         {% endif %}
@@ -66,6 +59,10 @@
     {% if user.is_authenticated %}
         {% if is_registered %}
             <p class="muted">You are already registered for this event.</p>
+        {% elif event.is_full %}
+            <p class="muted">This event is full. No seats are left.</p>
+        {% elif not event.is_registration_open %}
+            <p class="muted">Registration for this event is closed.</p>
         {% else %}
             <form method="POST" action="{% url 'event_register' event.id %}">
                 {% csrf_token %}

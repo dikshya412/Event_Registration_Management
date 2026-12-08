@@ -6,7 +6,7 @@ from .forms import EventForm,RegisterForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-
+from django.db import transaction
 # Create your views here.
 
 # for event lists
@@ -49,17 +49,29 @@ def event_detail(request, event_id):
         'registration_count':registration_count
     })
 
-# for creating events
+# for creating events - approved organizer only 
 @login_required
 def event_create(request):
+    if request.user.profile.role != 'organizer':
+        messages.warning(
+            request,
+            "Only apprroved organizer can create events. "
+            "You can request orgamizer access from the menu."
+        )
+        return redirect('event_list')
+    
     if request.method == 'POST':
         form = EventForm(request.POST)
         if form.is_valid():
             event = form.save(commit=False)
             event.organizer = request.user
             event.save()
-            
-            return redirect('event_list')
+            messages.success(
+                request,
+                "Event created successfully"
+            )
+            return redirect('organizer_dashboard')
+        
     else:
         form = EventForm()
 
@@ -152,33 +164,33 @@ def user_logout(request):
 # for registration 
 @login_required
 def event_register(request, event_id):
-    event = get_object_or_404(Event, id=event_id)
     if request.method != 'POST':
-        return redirect('event_detail', event_id=event.id)
-    event_datetime = timezone.make_aware(
-        timezone.datetime.combine(event.date, event.time)
-    )
-    if event_datetime < timezone.now():
-        messages.error(
-            request,
-            'Registration is closed because this event has already started.'
-        )
-        return redirect('event_detail', event_id=event.id)
-    registration, created = Registration.objects.get_or_create(
-        student=request.user,
-        event=event
-    )
-    if created:
-        messages.success(
-            request,
-            'You have successfully registered for this event!'
-        )
-    else:
-        messages.info(
-            request,
-            'You are already registered for this event.'
-        )
+        return redirect('event_detail', event_id=event_id)
 
+    with transaction.atomic():
+        # Lock this event row so two students can't take the last seat at once
+        event = get_object_or_404(
+            Event.objects.select_for_update(),
+            id=event_id
+        )
+        # already registered?
+        if Registration.objects.filter(student=request.user, event=event).exists():
+            messages.info(request, 'You are already registered for this event.')
+            return redirect('event_detail', event_id=event.id)
+
+        # deadline passed (or event already started)?
+        if timezone.now() >= event.registration_closes_at:
+            messages.error(request, 'Registration for this event is closed.')
+            return redirect('event_detail', event_id=event.id)
+
+        # event full?
+        if event.is_full:
+            messages.error(request, 'Sorry, this event is full. No seats are left.')
+            return redirect('event_detail', event_id=event.id)
+
+        Registration.objects.create(student=request.user, event=event)
+
+    messages.success(request, 'You have successfully registered for this event!')
     return redirect('event_detail', event_id=event.id)
 
 # for registration page 

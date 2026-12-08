@@ -9,7 +9,16 @@ class Event(models.Model):
     time = models.TimeField()
     end_time = models.TimeField(null=True, blank=True)
     venue = models.CharField(max_length=200)
-
+    capacity = models.PositiveIntegerField(
+        default=50,
+        help_text="Maximum number of students who can register."
+    )
+    registration_deadline = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="Leave empty to close registration when the event starts."
+    )
+    
     @property
     def status(self):
         if self.end_time is None:
@@ -38,6 +47,30 @@ class Event(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def start_datetime(self):
+        return timezone.make_aware(
+            timezone.datetime.combine(self.date, self.time),
+            timezone.get_current_timezone()
+        )
+    
+    @property
+    def registration_closes_at(self):
+        # If no deadline was set, registration closes when the event starts
+        return self.registration_deadline or self.start_datetime
+
+    @property
+    def seats_left(self):
+        return max(self.capacity - self.registrations.count(), 0)
+
+    @property
+    def is_full(self):
+        return self.seats_left == 0
+
+    @property
+    def is_registration_open(self):
+        return timezone.now() < self.registration_closes_at and not self.is_full
+    
     def __str__(self):
         return self.title
 

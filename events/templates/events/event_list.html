@@ -1,7 +1,5 @@
 {% extends "events/layout.html" %}
-
 {% block title %}Campus Events | CampusConnect{% endblock %}
-
 {% block content %}
 
 <div class="toolbar">
@@ -9,12 +7,12 @@
         <h1>Campus Events</h1>
         <p class="muted">Discover what's happening on campus.</p>
     </div>
-
-    <a class="btn" href="{% url 'event_create' %}">
-        + Create Event
-    </a>
+    {% if user.profile.role == 'organizer' %}
+        <a class="btn" href="{% url 'event_create' %}">
+            + Create Event
+        </a>
+    {% endif %}
 </div>
-
 <section class="panel">
     <form method="GET" action="{% url 'event_list' %}" class="filters">
         <input
@@ -24,25 +22,20 @@
             value="{{ search }}"
             aria-label="Search events by title"
         >
-
         <select name="status" aria-label="Filter events by status">
             <option value="">All Events</option>
-
             <option value="Upcoming"
                 {% if status_filter == "Upcoming" %}selected{% endif %}>
                 Upcoming
             </option>
-
             <option value="Ongoing"
                 {% if status_filter == "Ongoing" %}selected{% endif %}>
                 Ongoing
             </option>
-
             <option value="Completed"
                 {% if status_filter == "Completed" %}selected{% endif %}>
                 Completed
             </option>
-
             <option value="Unscheduled"
                 {% if status_filter == "Unscheduled" %}selected{% endif %}>
                 Unscheduled
@@ -65,37 +58,38 @@
         {% for event in events %}
             <article class="event-card">
                 <h2>{{ event.title }}</h2>
-
                 <p class="event-description">
                     {{ event.description|truncatewords:25 }}
                 </p>
-
                 <div class="event-meta">
                     <div>
                         <strong>Date:</strong> {{ event.date|date:"M d, Y" }}
                     </div>
-
                     <div>
                         <strong>Start:</strong> {{ event.time|time:"g:i A" }}
                     </div>
-
                     {% if event.end_time %}
                         <div>
                             <strong>End:</strong>
                             {{ event.end_time|time:"g:i A" }}
                         </div>
                     {% endif %}
-
                     <div>
                         <strong>Venue:</strong> {{ event.venue }}
                     </div>
-
                     <div>
                         <strong>Organizer:</strong>
                         {{ event.organizer.username }}
                     </div>
+                    <div>
+                        <strong>Seats:</strong>
+                        {% if event.is_full %}
+                            Full
+                        {% else %}
+                            {{ event.seats_left }} left of {{ event.capacity }}
+                        {% endif %}
+                    </div>
                 </div>
-
                 <div>
                     <span class="status
                         {% if event.status == 'Upcoming' %}status-upcoming
@@ -106,7 +100,6 @@
                         {{ event.status }}
                     </span>
                 </div>
-
                 <div class="card-actions">
                     <a class="btn"
                        href="{% url 'event_detail' event.id %}">
@@ -126,7 +119,6 @@
                 There are no events to display yet.
             {% endif %}
         </p>
-
         {% if search or status_filter %}
             <a class="btn btn-outline"
                href="{% url 'event_list' %}">

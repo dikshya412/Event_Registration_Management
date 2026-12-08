@@ -3,6 +3,8 @@ from .models import Event
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User 
 from accounts.models import UserProfile
+from datetime import datetime
+from django.utils import timezone
 
 class EventForm(forms.ModelForm):
     class Meta:
@@ -14,13 +16,37 @@ class EventForm(forms.ModelForm):
             'time',
             'end_time',
             'venue',
+            'capacity',
+            'registration_deadline',
         ]
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
             'end_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
+            'capacity': forms.NumberInput(attrs={'min': 1}),
+            'registration_deadline': forms.DateTimeInput(attrs={'type': 'datetime-local'},format='%Y-%m-%dT%H:%M'),
         }
-    
+
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.fields['end_time'].required = True
+
+    def clean_capacity(self):
+        capacity = self.cleaned_data.get('capacity')
+
+        if capacity is not None and capacity < 1:
+            raise forms.ValidationError('Capacity must be at least 1.')
+
+        # When editing, don't allow capacity below current registrations
+        if self.instance.pk and capacity is not None:
+            registered = self.instance.registrations.count()
+            if capacity < registered:
+                raise forms.ValidationError(
+                    f'{registered} students are already registered. '
+                    f'Capacity cannot be lower than that.'
+                )
+        return capacity
+
     def clean(self):
         cleaned_data = super().clean()
 
@@ -33,8 +59,20 @@ class EventForm(forms.ModelForm):
                     'end_time',
                     'End time must be later than the start time.'
                 )
-        return cleaned_data
 
+        event_date = cleaned_data.get('date')
+        deadline = cleaned_data.get('registration_deadline')
+
+        if deadline and event_date and start_time:
+            event_start = timezone.make_aware(
+                datetime.combine(event_date, start_time)
+            )
+            if deadline > event_start:
+                self.add_error(
+                    'registration_deadline',
+                    'Registration deadline must be before the event starts.'
+                )
+        return cleaned_data
         
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(required=True)
