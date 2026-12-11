@@ -22,6 +22,16 @@
             value="{{ search }}"
             aria-label="Search events by title"
         >
+        <select name="category" aria-label="Filter events by category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}"
+                    {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+            {% endfor %}
+        </select>
+
         <select name="status" aria-label="Filter events by status">
             <option value="">All Events</option>
             <option value="Upcoming"
@@ -44,7 +54,7 @@
 
         <button class="btn" type="submit">Apply Filters</button>
 
-        {% if search or status_filter %}
+        {% if search or status_filter or category_filter %}
             <a class="btn btn-outline"
                href="{% url 'event_list' %}">
                 Clear
@@ -57,6 +67,9 @@
     <div class="event-grid">
         {% for event in events %}
             <article class="event-card">
+                {% if event.category %}
+                    <span class="category-badge">{{ event.category.name }}</span>
+                {% endif %}
                 <h2>{{ event.title }}</h2>
                 <p class="event-description">
                     {{ event.description|truncatewords:25 }}
@@ -119,7 +132,7 @@
                 There are no events to display yet.
             {% endif %}
         </p>
-        {% if search or status_filter %}
+        {% if search or status_filter or category_filter %}
             <a class="btn btn-outline"
                href="{% url 'event_list' %}">
                 View All Events

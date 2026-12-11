@@ -16,6 +16,9 @@
 
     <div class="event-meta">
         <div><strong>Date:</strong> {{ event.date|date:"M d, Y" }}</div>
+        {% if event.category %}
+            <div><strong>Category:</strong> {{event.category.name }}</div>
+        {% endif %}
         <div><strong>Start time:</strong> {{ event.time|time:"g:i A" }}</div>
         {% if event.end_time %}
             <div><strong>End time:</strong> {{ event.end_time|time:"g:i A" }}</div>

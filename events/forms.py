@@ -11,6 +11,7 @@ class EventForm(forms.ModelForm):
         model = Event
         fields = [
             'title',
+            'category',
             'description',
             'date',
             'time',

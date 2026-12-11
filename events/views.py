@@ -1,8 +1,8 @@
 from django.utils import timezone 
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404,redirect
-from .models import Event,Registration
-from .forms import EventForm,RegisterForm
+from .models import Event, Registration, Category
+from .forms import EventForm, RegisterForm
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -13,10 +13,14 @@ from django.db import transaction
 def event_list(request):
     search = request.GET.get('search','').strip()
     status_filter = request.GET.get('status','')
+    category_filter = request.GET.get('category','')
 
-    events = Event.objects.all().order_by('-created_at')
+    events = Event.objects.select_related('category','organizer').order_by('-created_at')
     if search: 
         events = events.filter(title__icontains = search)  #searches events title without being caese-sensitive
+
+    if category_filter.isdigit():
+        events = events.filter(category_id=int(category_filter))
 
     if status_filter in ['Upcoming', 'Ongoing', 'Completed', 'Unscheduled']:
         events = [
@@ -27,7 +31,9 @@ def event_list(request):
     return render(request, 'events/event_list.html', {
         'events': events,
         'search': search,
-        'status_filter':status_filter
+        'status_filter':status_filter,
+        'categories': Category.objects.all(),
+        'category_filter': category_filter,
     })
 
 # for each event details

@@ -2,6 +2,17 @@ from django.db import models
 from django.contrib.auth.models import User 
 from django.utils import timezone
 # Create your models here.
+class Category(models.Model):
+    name = models.CharField(max_length=100,unique=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['name']
+        verbose_name_plural = 'categories'  #fixes django's grammar, without it the admin would say "Categorys"
+
+    def __str__(self):  #controls what the dropdown shows,without it, you'd see "Category object(1)"
+        return self.name
+    
 class Event(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
@@ -9,6 +20,13 @@ class Event(models.Model):
     time = models.TimeField()
     end_time = models.TimeField(null=True, blank=True)
     venue = models.CharField(max_length=200)
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,  #events stay and their category becomes empty -> more safest
+        null=True,
+        blank=True,
+        related_name='events'
+    )
     capacity = models.PositiveIntegerField(
         default=50,
         help_text="Maximum number of students who can register."
@@ -73,7 +91,6 @@ class Event(models.Model):
     
     def __str__(self):
         return self.title
-
 
 class Registration(models.Model):
     student = models.ForeignKey(
