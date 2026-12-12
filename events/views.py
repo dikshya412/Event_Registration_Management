@@ -7,7 +7,30 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
+from django.db.models import Count, Q
 # Create your views here.
+
+# homepage
+def home(request):
+    today = timezone.localdate()
+
+    # Annotate seats taken once, so cards don't query per event
+    open_events = Event.objects.select_related('category', 'organizer').annotate(
+        taken=Count('registrations')
+    ).filter(date__gte=today).order_by('date', 'time')
+
+    upcoming = [e for e in open_events if e.status in ('Upcoming', 'Ongoing')]
+
+    categories = Category.objects.annotate(
+        event_count=Count('events', filter=Q(events__date__gte=today))
+    ).filter(event_count__gt=0).order_by('-event_count', 'name')
+
+    return render(request, 'events/home.html', {
+        'coming_next': upcoming[:3],
+        'upcoming_events': upcoming[:6],
+        'upcoming_total': len(upcoming),
+        'categories': categories,
+    })
 
 # for event lists
 def event_list(request):
@@ -15,9 +38,16 @@ def event_list(request):
     status_filter = request.GET.get('status','')
     category_filter = request.GET.get('category','')
 
-    events = Event.objects.select_related('category','organizer').order_by('-created_at')
-    if search: 
-        events = events.filter(title__icontains = search)  #searches events title without being caese-sensitive
+    events = Event.objects.select_related('category','organizer').annotate(taken=Count('registrations')).order_by('-created_at')
+
+    # searches title, description, venue, category and organizer (case-insensitive)
+    events = events.filter(
+        Q(title__icontains=search) |
+        Q(description__icontains=search) |
+        Q(venue__icontains=search) |
+        Q(category__name__icontains=search) |
+        Q(organizer__username__icontains=search)
+    )
 
     if category_filter.isdigit():
         events = events.filter(category_id=int(category_filter))
@@ -235,11 +265,36 @@ def event_attendees(request, event_id):
     if event.organizer != request.user:
         return HttpResponse("You are not allowed to view these registrations.")
 
+    # Attendance can only be recorded once the event has started
+    can_mark = event.status in ('Ongoing', 'Completed')
+
     registrations = Registration.objects.filter(
         event=event
     ).select_related('student').order_by('registered_at')
 
+    if request.method == 'POST':
+        if not can_mark:
+            messages.error(
+                request,
+                'Attendance can only be recorded after the event has started.'
+            )
+            return redirect('event_attendees', event_id=event.id)
+
+        # Ticked boxes = attended. Everyone else = not attended.
+        attended_ids = [
+            int(i) for i in request.POST.getlist('attended') if i.isdigit()
+        ]
+        registrations.filter(id__in=attended_ids).update(attended=True)
+        registrations.exclude(id__in=attended_ids).update(attended=False)
+
+        messages.success(request, 'Attendance saved.')
+        return redirect('event_attendees', event_id=event.id)
+
+    attended_count = registrations.filter(attended=True).count()
+
     return render(request,'events/event_attendees.html',{
             'event': event,
-            'registrations': registrations
+            'registrations': registrations,
+            'can_mark': can_mark,
+            'attended_count': attended_count,
         })

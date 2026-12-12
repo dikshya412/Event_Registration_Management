@@ -1,7 +1,5 @@
 {% extends "events/layout.html" %}
-
 {% block title %}My Registered Events | CampusConnect{% endblock %}
-
 {% block content %}
 <div class="toolbar">
     <div>
@@ -10,12 +8,6 @@
     </div>
     <a class="btn" href="{% url 'event_list' %}">Browse Events</a>
 </div>
-
-{% if messages %}
-    {% for message in messages %}
-        <div class="panel" role="status">{{ message }}</div>
-    {% endfor %}
-{% endif %}
 
 {% if registrations %}
     <div class="event-grid">
@@ -44,6 +36,9 @@
                         {{ registration.registered_at|date:"M d, Y g:i A" }}
                     </div>
                 </div>
+                {% if registration.attended %}
+                    <div><span class="status status-upcoming">Attended ✓</span></div>
+                {% endif %}
 
                 <div class="card-actions">
                     <div class="filters">

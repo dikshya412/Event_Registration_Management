@@ -1,0 +1,28 @@
+<a class="ticket-card" href="{% url 'event_detail' event.id %}">
+    <div class="ticket-date">
+        <span class="ticket-day">{{ event.date|date:"j" }}</span>
+        <span class="ticket-month">{{ event.date|date:"M"|upper }}</span>
+        <span class="ticket-weekday">{{ event.date|date:"D" }}</span>
+    </div>
+    <div class="ticket-body">
+        <div class="ticket-tags">
+            {% if event.category %}
+               <span class="tag">{{ event.category.name }}</span>
+            {% endif %}
+            {% if event.is_full %}
+                <span class="tag tag-full">Full</span>
+            {% elif event.status == 'Ongoing' %}
+                <span class="tag tag-ongoing">Ongoing</span>
+            {% endif %}
+        </div>
+        <h3>{{ event.title }}</h3>
+        <p class="ticket-meta">
+            {{ event.time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}
+            <br>{{ event.venue }}
+        </p>
+        <div class="seat-bar seat-{{ event.fill_level }}">
+            <span style="width: {{ event.percent_full }}%"></span>
+        </div>
+        <p class="seat-text">{{ event.seats_taken }} of {{ event.capacity }} seats taken</p>
+    </div>
+</a>

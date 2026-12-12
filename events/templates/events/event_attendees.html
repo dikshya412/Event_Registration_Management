@@ -1,37 +1,5 @@
 {% extends "events/layout.html" %}
-
 {% block title %}Event Attendees | CampusConnect{% endblock %}
-
-{% block extra_css %}
-<style>
-    .table-wrap {
-        overflow-x: auto;
-    }
-
-    .attendee-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: white;
-    }
-
-    .attendee-table th,
-    .attendee-table td {
-        padding: 13px 15px;
-        text-align: left;
-        border-bottom: 1px solid #D5E4E9;
-    }
-
-    .attendee-table th {
-        background: #24566A;
-        color: white;
-    }
-
-    .attendee-table tr:hover td {
-        background: #F0F8FA;
-    }
-</style>
-{% endblock %}
-
 {% block content %}
 <div class="toolbar">
     <div>
@@ -45,29 +13,51 @@
 
 <section class="panel">
     <h2>Registered Students</h2>
-    <p><strong>Total registered students:</strong> {{ registrations.count }}</p>
+    <p>
+        <strong>Registered:</strong> {{ registrations.count }}
+        &nbsp;·&nbsp;
+        <strong>Attended:</strong> {{ attended_count }}
+    </p>
+
+    {% if not can_mark %}
+        <p class="muted">Attendance can be recorded once the event has started.</p>
+    {% endif %}
 
     {% if registrations %}
-        <div class="table-wrap">
-            <table class="attendee-table">
-                <thead>
-                    <tr>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Registration Date</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for registration in registrations %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="table-wrap">
+                <table class="dashboard-table">
+                    <thead>
                         <tr>
-                            <td>{{ registration.student.username }}</td>
-                            <td>{{ registration.student.email|default:"Not provided" }}</td>
-                            <td>{{ registration.registered_at|date:"M d, Y g:i A" }}</td>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                            <th>Attended</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        {% for registration in registrations %}
+                            <tr>
+                                <td>{{ registration.student.username }}</td>
+                                <td>{{ registration.student.email|default:"Not provided" }}</td>
+                                <td>{{ registration.registered_at|date:"M d, Y g:i A" }}</td>
+                                <td>
+                                    <input type="checkbox" name="attended"
+                                           value="{{ registration.id }}"
+                                           style="width:auto"
+                                           {% if registration.attended %}checked{% endif %}
+                                           {% if not can_mark %}disabled{% endif %}>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if can_mark %}
+                <p><button class="btn" type="submit">Save Attendance</button></p>
+            {% endif %}
+        </form>
     {% else %}
         <p class="muted">No students have registered for this event yet.</p>
     {% endif %}

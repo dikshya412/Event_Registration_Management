@@ -4,35 +4,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Kailali Multiple Campus{% endblock %}</title>
+    <title>{% block title %}CampusConnect | Kailali Multiple Campus{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'events/style.css' %}">
 </head>
 <body>
     <header class="navbar">
         <div class="nav-inner">
-            <a class="brand" href="{% url 'event_list' %}"> CampusConnect </a>
-            <span class="nav-subtitle">
-                Kailali Multiple Campus - Your events.
-            </span>
-            <nav class="nav-links">
-                {% if user.is_authenticated %}
-                    <a href="{% url 'event_list' %}"> Events </a>
-                    {% if user.profile.role == 'organizer' %}
-                        <a href="{% url 'organizer_dashboard' %}"> Dashboard </a>
-                    {% else %}
-                        <a href="{% url 'organizer_request' %}"> Request Organizer Access </a>
-                        <a href="{% url 'organizer_request_status' %}"> My Organizer Requests </a>
-                    {% endif %}
-            
-                    {% if user.is_staff %}
-                        <a href="{% url 'admin:index' %}"> Admin </a>
-                    {% endif %}
-                    <a href="{% url 'logout' %}"> Logout </a>
+            <a class="brand" href="{% url 'home' %}"> 
+                <span class="brand-mark">K</span>
+                <span class="brand-name">CampusConnect</span>
+            </a>
 
-                {% else %}
-                    <a href="{% url 'login' %}"> Login </a>
-                    <a href="{% url 'register' %}"> Register </a>
+            <form class="nav-search" method="GET" action="{% url 'event_list' %}">
+                <input type="search" name="search"
+                       placeholder="Search events, venues, categories"
+                       aria-label="Search events">
+            </form>
+
+            <button class="nav-toggle" type="button" aria-label="Menu"
+                    onclick="document.querySelector('.nav-links').classList.toggle('open')">&#9776;</button>
+          
+            <nav class="nav-links">
+                <a href="{% url 'event_list' %}">Events</a>
+                {% if user.is_authenticated %}
+                {% if user.profile.role == 'organizer' %}
+                   <a href="{% url 'organizer_dashboard' %}">Dashboard</a>
                 {% endif %}
+                <a href="{% url 'my_registrations' %}"> My registrations </a>
+
+                <details class="user-menu">
+                    <summary>
+                        <span class="avatar">{{ user.username|first|upper }}</span>
+                        <span class="user-name">{{ user.username }}</span>
+                    </summary>
+                    <div class="user-menu-panel">
+                        {% if user.profile.role != 'organizer' %}
+                            <a href="{% url 'organizer_request' %}">Request organizer access</a>
+                            <a href="{% url 'organizer_request_status' %}">My organizer requests</a>
+                        {% endif %}
+                        {% if user.is_staff %}
+                            <a href="{% url 'admin:index' %}">Admin</a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}">Log out</a>
+                    </div>
+                </details>
+                {% else %}
+                    <a class="btn-nav" href="{% url 'login' %}">Log in</a>
+                    <a class="btn-nav btn-nav-accent" href="{% url 'register' %}">Sign up</a>
+                {% endif %}   
             </nav>
         </div>
     </header>
@@ -50,8 +69,9 @@
 
     </main>
 
-    <footer class="footer">
-        CampusConnect · Campus Event Registration and Management System
+   <footer class="footer">
+        <span>Kailali Multiple Campus, Dhangadhi</span>
+        <span>Campus Event Registration and Management System</span>
     </footer>
 
 </body>

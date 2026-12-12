@@ -78,9 +78,30 @@ class Event(models.Model):
         return self.registration_deadline or self.start_datetime
 
     @property
-    def seats_left(self):
-        return max(self.capacity - self.registrations.count(), 0)
+    def seats_taken(self):
+        taken = getattr(self,'taken',None)
+        if taken is None:
+            taken = self.registration.count()
+        return taken
 
+    @property
+    def seats_left(self):
+        return max(self.capacity - self.seats_taken, 0)
+    
+    @property
+    def percent_full(self):
+        if self.capacity == 0:
+            return 100
+        return min(round(self.seats_taken * 100 / self.capacity), 100)
+
+    @property
+    def fill_level(self):
+        if self.is_full:
+            return 'full'
+        if self.percent_full >= 85:
+            return 'almost'
+        return 'ok'
+    
     @property
     def is_full(self):
         return self.seats_left == 0
@@ -106,6 +127,7 @@ class Registration(models.Model):
     )
 
     registered_at = models.DateTimeField(auto_now_add=True)
+    attended = models.BooleanField(default=False)
 
     class Meta:
         constraints = [
