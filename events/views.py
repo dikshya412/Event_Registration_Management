@@ -7,7 +7,10 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Q ,F
+from django.core.paginator import Paginator
+import datetime
+
 # Create your views here.
 
 # homepage
@@ -35,54 +38,110 @@ def home(request):
 # for event lists
 def event_list(request):
     search = request.GET.get('search','').strip()
-    status_filter = request.GET.get('status','')
     category_filter = request.GET.get('category','')
+    # Default view shows upcoming events, 'all' removes the status filter
+    status_filter = request.GET.get('status','Upcoming')
+    availability = request.GET.get('availability','')
+    date_from = request.GET.get('date_from','')
+    date_to = request.GET.get('date_to','')
+    sort = request.GET.get('sort','soonest')
 
-    events = Event.objects.select_related('category','organizer').annotate(taken=Count('registrations')).order_by('-created_at')
-
-    # searches title, description, venue, category and organizer (case-insensitive)
-    events = events.filter(
-        Q(title__icontains=search) |
-        Q(description__icontains=search) |
-        Q(venue__icontains=search) |
-        Q(category__name__icontains=search) |
-        Q(organizer__username__icontains=search)
+    events = Event.objects.select_related('category', 'organizer').annotate(
+        taken=Count('registrations')
     )
+    if search:
+        # searches title, description, venue, category and organizer (case-insensitive)
+        events = events.filter(
+            Q(title__icontains=search) |
+            Q(description__icontains=search) |
+            Q(venue__icontains=search) |
+            Q(category__name__icontains=search) |
+            Q(organizer__username__icontains=search)
+        )
 
     if category_filter.isdigit():
         events = events.filter(category_id=int(category_filter))
 
-    if status_filter in ['Upcoming', 'Ongoing', 'Completed', 'Unscheduled']:
-        events = [
-            event for event in events
-            if event.status == status_filter
-        ]
+    # F('capacity') lets the database compare two columns of the same row
+    if availability == 'open':
+        events = events.filter(taken__lt=F('capacity'))
+    elif availability == 'full':
+        events = events.filter(taken__gte=F('capacity'))
 
+    # invalid dates are ignored instead of crashing
+    try:
+        if date_from:
+            events = events.filter(date__gte=datetime.date.fromisoformat(date_from))
+        if date_to:
+            events = events.filter(date__lte=datetime.date.fromisoformat(date_to))
+    except ValueError:
+        pass
+
+    sort_options = {
+        'soonest': ('date', 'time'),
+        'latest': ('-date', '-time'),
+        'newest': ('-created_at',),
+        'popular': ('-taken', 'date'),
+    }
+    if sort not in sort_options:
+        sort = 'soonest'
+    events = events.order_by(*sort_options[sort])
+
+    # status is a Python property, so it has to be filtered after the query
+    if status_filter in ['Upcoming', 'Ongoing', 'Completed', 'Unscheduled']:
+        events = [e for e in events if e.status == status_filter]
+    else:
+        events = list(events)
+
+    paginator = Paginator(events, 12)
+    page = paginator.get_page(request.GET.get('page'))
+
+    # "Filters applied" = anything other than the defaults
+    filters_active = bool(
+        search or category_filter or availability or date_from or date_to
+        or status_filter != 'Upcoming' or sort != 'soonest'
+    )
     return render(request, 'events/event_list.html', {
-        'events': events,
+        'page': page,
+        'total_found': paginator.count,
         'search': search,
-        'status_filter':status_filter,
+        'status_filter': status_filter,
         'categories': Category.objects.all(),
         'category_filter': category_filter,
+        'availability': availability,
+        'date_from': date_from,
+        'date_to': date_to,
+        'sort': sort,
+        'filters_active': filters_active,
     })
 
 # for each event details
 def event_detail(request, event_id):
-    event = get_object_or_404(Event, id=event_id)
+    event = get_object_or_404(
+        Event.objects.select_related('category', 'organizer'),
+        id=event_id
+    )
     is_registered = False
-
     if request.user.is_authenticated:
         is_registered = Registration.objects.filter(
             student=request.user,
             event = event
         ).exists()
-
-    registration_count = Registration.objects.filter(event=event).count()
+    # More events from the same category
+    related = []
+    if event.category:
+        candidates = Event.objects.select_related('category').annotate(
+            taken=Count('registrations')
+        ).filter(
+            category=event.category,
+            date__gte=timezone.localdate()
+        ).exclude(id=event.id).order_by('date', 'time')
+        related = [e for e in candidates if e.status in ('Upcoming', 'Ongoing')][:3]
 
     return render(request, 'events/event_detail.html', {
         'event': event,
         'is_registered': is_registered,
-        'registration_count':registration_count
+        'related_events': related,
     })
 
 # for creating events - approved organizer only 
@@ -107,7 +166,6 @@ def event_create(request):
                 "Event created successfully"
             )
             return redirect('organizer_dashboard')
-        
     else:
         form = EventForm()
 

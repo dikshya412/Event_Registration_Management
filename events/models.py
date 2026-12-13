@@ -81,7 +81,7 @@ class Event(models.Model):
     def seats_taken(self):
         taken = getattr(self,'taken',None)
         if taken is None:
-            taken = self.registration.count()
+            taken = self.registrations.count()
         return taken
 
     @property

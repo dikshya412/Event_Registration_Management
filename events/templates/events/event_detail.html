@@ -1,82 +1,73 @@
 {% extends "events/layout.html" %}
 {% block title %}{{ event.title }} | CampusConnect{% endblock %}
 {% block content %}
-<div class="toolbar">
-    <div>
+<a class="link-underline back-link" href="{% url 'event_list' %}">All events</a>
+<div class="detail-grid">
+    <article class="detail-main">
+        <div class="ticket-tags">
+            {% if event.category %}<span class="tag">{{ event.category.name }}</span>{% endif %}
+            <span class="tag tag-{{ event.status|lower }}">{{ event.status }}</span>
+        </div>
         <h1>{{ event.title }}</h1>
-        <p class="muted">Event information and registration</p>
-    </div>
-    <a class="btn btn-outline" href="{% url 'event_list' %}">
-        ← Back to Events
-    </a>
+        <p class="muted">Organized by {{ event.organizer.username }}</p>
+        <p class="detail-description">{{ event.description|linebreaksbr }}</p>
+    </article>
+    <aside class="detail-side">
+        <dl>
+            <dt>When</dt>
+            <dd>
+                {{ event.date|date:"l, j F Y" }}<br>
+                {{ event.time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}
+            </dd>
+            <dt>Where</dt>
+            <dd>{{ event.venue }}</dd>
+            <dt>Registration closes</dt>
+            <dd>{{ event.registration_closes_at|date:"j M Y, g:i A" }}</dd>
+            <dt>Seats</dt>
+            <dd>
+                <div class="seat-bar seat-{{ event.fill_level }}"><span style="width: {{ event.percent_full }}%"></span></div>
+                <strong>{{ event.seats_left }} left</strong>
+                <span class="muted">({{ event.seats_taken }} of {{ event.capacity }} taken)</span>
+            </dd>
+        </dl>
+        <div class="side-action">
+            {% if is_registered %}
+                <p class="side-note ok">You are registered for this event.</p>
+                <a class="btn btn-block" href="{% url 'my_registrations' %}">View my registrations</a>
+            {% elif event.is_full %}
+                <p class="side-note">This event is full. No seats are left.</p>
+            {% elif not event.is_registration_open %}
+                <p class="side-note">Registration for this event is closed.</p>
+            {% elif user.is_authenticated %}
+                <form method="POST" action="{% url 'event_register' event.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-block" type="submit">Register for event</button>
+                </form>
+            {% else %}
+                <a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to register</a>
+                <p class="side-sub">New here? <a href="{% url 'register' %}">Create an account</a></p>
+            {% endif %}
+        </div>
+    </aside>
 </div>
-
-<section class="panel">
-    <p>{{ event.description|linebreaksbr }}</p>
-
-    <div class="event-meta">
-        <div><strong>Date:</strong> {{ event.date|date:"M d, Y" }}</div>
-        {% if event.category %}
-            <div><strong>Category:</strong> {{event.category.name }}</div>
-        {% endif %}
-        <div><strong>Start time:</strong> {{ event.time|time:"g:i A" }}</div>
-        {% if event.end_time %}
-            <div><strong>End time:</strong> {{ event.end_time|time:"g:i A" }}</div>
-        {% endif %}
-        <div><strong>Venue:</strong> {{ event.venue }}</div>
-        <div><strong>Organizer:</strong> {{ event.organizer.username }}</div>
-        <div><strong>Seats:</strong> {{ event.seats_left }} left of {{ event.capacity }}</div>
-        <div><strong>Registration closes:</strong> {{ event.registration_closes_at|date:"M d, Y, g:i A" }}</div>
-        {% if event.created_at %}
-            <div><strong>Created:</strong> {{ event.created_at|date:"M d, Y" }}</div>
-        {% endif %}
-    </div>
-
-    <p>
-        <strong>Event status:</strong>
-        <span class="status
-            {% if event.status == 'Upcoming' %}status-upcoming
-            {% elif event.status == 'Ongoing' %}status-ongoing
-            {% elif event.status == 'Completed' %}status-completed
-            {% elif event.status == 'Unscheduled' %}status-unscheduled
-            {% endif %}">
-            {{ event.status }}
-        </span>
-    </p>
-</section>
-
 {% if user == event.organizer %}
 <section class="panel">
-    <h2>Organizer Actions</h2>
+    <h2>Organizer actions</h2>
     <div class="filters">
         <a class="btn" href="{% url 'event_update' event.id %}">Edit Event</a>
-        <a class="btn btn-outline" href="{% url 'event_delete' event.id %}">Delete Event</a>
         <a class="btn btn-outline" href="{% url 'event_attendees' event.id %}">View Attendees</a>
+        <a class="btn btn-outline" href="{% url 'event_delete' event.id %}">Delete Event</a>
     </div>
 </section>
 {% endif %}
-
-<section class="panel">
-    <h2>Registration</h2>
-
-    {% if user.is_authenticated %}
-        {% if is_registered %}
-            <p class="muted">You are already registered for this event.</p>
-        {% elif event.is_full %}
-            <p class="muted">This event is full. No seats are left.</p>
-        {% elif not event.is_registration_open %}
-            <p class="muted">Registration for this event is closed.</p>
-        {% else %}
-            <form method="POST" action="{% url 'event_register' event.id %}">
-                {% csrf_token %}
-                <button class="btn" type="submit">Register for Event</button>
-            </form>
-        {% endif %}
-    {% else %}
-        <p>
-            Please <a href="{% url 'login' %}?next={{ request.path|urlencode }}">log in</a>
-            to register for this event.
-        </p>
-    {% endif %}
+{% if related_events %}
+<section class="section">
+    <h2>More in {{ event.category.name }}</h2>
+    <div class="ticket-grid">
+        {% for event in related_events %}
+            {% include "events/_event_card.html" %}
+        {% endfor %}
+    </div>
 </section>
+{% endif %}
 {% endblock %}

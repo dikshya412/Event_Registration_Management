@@ -1,142 +1,107 @@
 {% extends "events/layout.html" %}
-{% block title %}Campus Events | CampusConnect{% endblock %}
+{% block title %}Events | CampusConnect{% endblock %}
 {% block content %}
-
 <div class="toolbar">
     <div>
-        <h1>Campus Events</h1>
-        <p class="muted">Discover what's happening on campus.</p>
+        <h1>Events</h1>
+        <p class="muted">Search by keyword, then narrow down by category, date or availability.</p>
     </div>
     {% if user.profile.role == 'organizer' %}
-        <a class="btn" href="{% url 'event_create' %}">
-            + Create Event
-        </a>
+        <a class="btn" href="{% url 'event_create' %}">+ Create Event</a>
     {% endif %}
 </div>
 <section class="panel">
-    <form method="GET" action="{% url 'event_list' %}" class="filters">
-        <input
-            type="text"
-            name="search"
-            placeholder="Search events by title..."
-            value="{{ search }}"
-            aria-label="Search events by title"
-        >
-        <select name="category" aria-label="Filter events by category">
-            <option value="">All Categories</option>
-            {% for cat in categories %}
-                <option value="{{ cat.id }}"
-                    {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>
-                    {{ cat.name }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <select name="status" aria-label="Filter events by status">
-            <option value="">All Events</option>
-            <option value="Upcoming"
-                {% if status_filter == "Upcoming" %}selected{% endif %}>
-                Upcoming
-            </option>
-            <option value="Ongoing"
-                {% if status_filter == "Ongoing" %}selected{% endif %}>
-                Ongoing
-            </option>
-            <option value="Completed"
-                {% if status_filter == "Completed" %}selected{% endif %}>
-                Completed
-            </option>
-            <option value="Unscheduled"
-                {% if status_filter == "Unscheduled" %}selected{% endif %}>
-                Unscheduled
-            </option>
-        </select>
-
-        <button class="btn" type="submit">Apply Filters</button>
-
-        {% if search or status_filter or category_filter %}
-            <a class="btn btn-outline"
-               href="{% url 'event_list' %}">
-                Clear
-            </a>
-        {% endif %}
+    <form method="GET" action="{% url 'event_list' %}" class="filter-form">
+        <div class="field field-wide">
+            <label for="f-search">Search</label>
+            <input id="f-search" type="text" name="search" value="{{ search }}"
+                   placeholder="Title, description, venue, organizer or category">
+        </div>
+        <div class="field">
+            <label for="f-category">Category</label>
+            <select id="f-category" name="category">
+                <option value="">All categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}"
+                        {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status" name="status">
+                <option value="all" {% if status_filter == "all" %}selected{% endif %}>All</option>
+                <option value="Upcoming" {% if status_filter == "Upcoming" %}selected{% endif %}>Upcoming</option>
+                <option value="Ongoing" {% if status_filter == "Ongoing" %}selected{% endif %}>Ongoing</option>
+                <option value="Completed" {% if status_filter == "Completed" %}selected{% endif %}>Completed</option>
+                <option value="Unscheduled" {% if status_filter == "Unscheduled" %}selected{% endif %}>Unscheduled</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-avail">Availability</label>
+            <select id="f-avail" name="availability">
+                <option value="">Any availability</option>
+                <option value="open" {% if availability == "open" %}selected{% endif %}>Seats available</option>
+                <option value="full" {% if availability == "full" %}selected{% endif %}>Full</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="f-from">From date</label>
+            <input id="f-from" type="date" name="date_from" value="{{ date_from }}">
+        </div>
+        <div class="field">
+            <label for="f-to">To date</label>
+            <input id="f-to" type="date" name="date_to" value="{{ date_to }}">
+        </div>
+        <div class="field">
+            <label for="f-sort">Sort by</label>
+            <select id="f-sort" name="sort">
+                <option value="soonest" {% if sort == "soonest" %}selected{% endif %}>Soonest first</option>
+                <option value="latest" {% if sort == "latest" %}selected{% endif %}>Latest first</option>
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>Recently added</option>
+                <option value="popular" {% if sort == "popular" %}selected{% endif %}>Most popular</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn" type="submit">Search</button>
+            {% if filters_active %}
+                <a class="btn btn-outline" href="{% url 'event_list' %}">Clear filters</a>
+            {% endif %}
+        </div>
     </form>
 </section>
-
-{% if events %}
-    <div class="event-grid">
-        {% for event in events %}
-            <article class="event-card">
-                {% if event.category %}
-                    <span class="category-badge">{{ event.category.name }}</span>
-                {% endif %}
-                <h2>{{ event.title }}</h2>
-                <p class="event-description">
-                    {{ event.description|truncatewords:25 }}
-                </p>
-                <div class="event-meta">
-                    <div>
-                        <strong>Date:</strong> {{ event.date|date:"M d, Y" }}
-                    </div>
-                    <div>
-                        <strong>Start:</strong> {{ event.time|time:"g:i A" }}
-                    </div>
-                    {% if event.end_time %}
-                        <div>
-                            <strong>End:</strong>
-                            {{ event.end_time|time:"g:i A" }}
-                        </div>
-                    {% endif %}
-                    <div>
-                        <strong>Venue:</strong> {{ event.venue }}
-                    </div>
-                    <div>
-                        <strong>Organizer:</strong>
-                        {{ event.organizer.username }}
-                    </div>
-                    <div>
-                        <strong>Seats:</strong>
-                        {% if event.is_full %}
-                            Full
-                        {% else %}
-                            {{ event.seats_left }} left of {{ event.capacity }}
-                        {% endif %}
-                    </div>
-                </div>
-                <div>
-                    <span class="status
-                        {% if event.status == 'Upcoming' %}status-upcoming
-                        {% elif event.status == 'Ongoing' %}status-ongoing
-                        {% elif event.status == 'Completed' %}status-completed
-                        {% elif event.status == 'Unscheduled' %}status-unscheduled
-                        {% endif %}">
-                        {{ event.status }}
-                    </span>
-                </div>
-                <div class="card-actions">
-                    <a class="btn"
-                       href="{% url 'event_detail' event.id %}">
-                        View Details →
-                    </a>
-                </div>
-            </article>
+<p class="muted results-count">{{ total_found }} event{{ total_found|pluralize }} found</p>
+{% if page.object_list %}
+    <div class="ticket-grid">
+        {% for event in page.object_list %}
+            {% include "events/_event_card.html" %}
         {% endfor %}
     </div>
+    {% if page.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Pages">
+            {% if page.has_previous %}
+                <a class="btn btn-outline" href="{% querystring page=page.previous_page_number %}">← Previous</a>
+            {% endif %}
+            <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}
+                <a class="btn btn-outline" href="{% querystring page=page.next_page_number %}">Next →</a>
+            {% endif %}
+        </nav>
+    {% endif %}
 {% else %}
     <section class="panel empty-state">
         <h2>No events found</h2>
         <p class="muted">
-            {% if search or status_filter %}
-                Try a different search term or status filter.
+            {% if filters_active %}
+                Try a different search term or loosen the filters.
             {% else %}
-                There are no events to display yet.
+                There are no upcoming events right now.
             {% endif %}
         </p>
-        {% if search or status_filter or category_filter %}
-            <a class="btn btn-outline"
-               href="{% url 'event_list' %}">
-                View All Events
-            </a>
+        {% if filters_active %}
+            <a class="btn btn-outline" href="{% url 'event_list' %}">Clear filters</a>
         {% endif %}
     </section>
 {% endif %}
