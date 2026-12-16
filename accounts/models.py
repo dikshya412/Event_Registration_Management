@@ -36,6 +36,11 @@ class UserProfile(models.Model):
         blank=True
     )
 
+    roll_number = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     ) 
