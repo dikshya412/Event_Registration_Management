@@ -118,31 +118,31 @@ def profile(request):
             profile.save()
             messages.success(request, 'Your profile was updated.')
             return redirect('profile')
-        else:
-            form = ProfileForm(user=user, initial={
-                'first_name': user.first_name,
-                'last_name': user.last_name,
-                'email': user.email,
-                'phone': profile.phone,
-                'roll_number': profile.roll_number,
-            })
-
-        registrations = Registration.objects.filter(student=user).select_related('event')
-        stats = {
-            'registered': registrations.count(),
-            'attended': registrations.filter(attended=True).count(),
-            'upcoming': sum(1 for r in registrations if r.event.status in ('Upcoming', 'Ongoing')),
-        }
-        if profile.role == 'organizer':
-            mine = Event.objects.filter(organizer=user)
-            stats['events_created'] = mine.count()
-            stats['audience'] = Registration.objects.filter(event__organizer=user).count()
-
-        return render(request, 'accounts/profile.html', {
-            'form': form,
-            'profile': profile,
-            'stats': stats,
-            'latest_request': user.organizer_requests.order_by('-requested_at').first(),
+    else:
+        form = ProfileForm(user=user, initial={
+            'first_name': user.first_name,
+            'last_name': user.last_name,
+            'email': user.email,
+            'phone': profile.phone,
+            'roll_number': profile.roll_number,
         })
+
+    registrations = Registration.objects.filter(student=user).select_related('event')
+    stats = {
+        'registered': registrations.count(),
+        'attended': registrations.filter(attended=True).count(),
+        'upcoming': sum(1 for r in registrations if r.event.status in ('Upcoming', 'Ongoing')),
+    }
+    if profile.role == 'organizer':
+        mine = Event.objects.filter(organizer=user)
+        stats['events_created'] = mine.count()
+        stats['audience'] = Registration.objects.filter(event__organizer=user).count()
+
+    return render(request, 'accounts/profile.html', {
+        'form': form,
+        'profile': profile,
+        'stats': stats,
+        'latest_request': user.organizer_requests.order_by('-requested_at').first(),
+    })
 
 

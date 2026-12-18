@@ -14,7 +14,6 @@
         {% for registration in registrations %}
             <article class="event-card">
                 <h2>{{ registration.event.title }}</h2>
-
                 <div class="event-meta">
                     <div>
                         <strong>Date:</strong>
@@ -42,7 +41,10 @@
 
                 <div class="card-actions">
                     <div class="filters">
-                        <a class="btn"
+                        <a class="btn" href="{% url 'ticket' registration.id %}">
+                            View Ticket
+                        </a>
+                        <a class="btn btn-outline"
                            href="{% url 'event_detail' registration.event.id %}">
                             View Event
                         </a>

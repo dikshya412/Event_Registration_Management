@@ -13,5 +13,7 @@ urlpatterns = [
     path('<int:event_id>/', views.event_detail, name='event_detail'),
     path('my-registrations/', views.my_registrations, name='my_registrations'),
     path('registration/<int:registration_id>/cancel/',views.cancel_registration,name='cancel_registration'),
+    path('registration/<int:registration_id>/ticket/',views.ticket,name='ticket'),
+    path('checkin/<str:token>/',views.ticket_checkin,name='ticket_checkin'),
     path('event/<int:event_id>/attendees/',views.event_attendees,name='event_attendees'),
 ]

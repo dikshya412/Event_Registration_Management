@@ -10,6 +10,12 @@ from django.db import transaction
 from django.db.models import Count, Q ,F
 from django.core.paginator import Paginator
 import datetime
+import io
+import qrcode
+import qrcode.image.svg
+from django.core import signing
+from django.urls import reverse
+from django.http import Http404
 
 # Create your views here.
 
@@ -356,3 +362,72 @@ def event_attendees(request, event_id):
             'can_mark': can_mark,
             'attended_count': attended_count,
         })
+
+def _ticket_token(registration):   # '_' mean internal helper function meant to be used only within this file
+    # signed, not stored 
+    return signing.dumps(registration.id, salt='ticket')
+
+@login_required
+def ticket(request, registration_id):
+    registration = get_object_or_404(
+        Registration.objects.select_related('event', 'student__profile'),
+        id = registration_id,
+        student = request.user  #student can only open their own tickets
+    )
+
+    scan_url = request.build_absolute_uri(
+        reverse('ticket_checkin', args =[_ticket_token(registration)])
+    )
+    image = qrcode.make(
+        scan_url,
+        image_factory=qrcode.image.svg.SvgPathImage,
+        box_size = 10,
+        border =1,
+    )
+    buffer = io.BytesIO()
+    image.save(buffer)
+    qr_svg = buffer.getvalue().decode().split('?>',1)[-1]  #drop the xml header
+
+    return render(request, 'events/ticket.html',{
+        'registration':registration,
+        'event': registration.event,
+        'qr_svg':qr_svg,
+    })
+
+@login_required
+def ticket_checkin(request, token):
+    # verify the signed token
+    try:
+        registration_id = signing.loads(token, salt='ticket')
+    except signing.BadSignature:
+        raise Http404("Invalid ticket")
+
+    # retrieve registration
+    registration = get_object_or_404(
+        Registration.objects.select_related('event','student'),
+        id = registration_id
+    )
+    event = registration.event
+
+    # verify organizer permission 
+    if event.organizer != request.user:
+        return render(request, 'events/checkin.html',{
+            'state':'forbidden',
+            'registration':registration,
+            'event':event,
+        }, status=403)
+
+    if event.status not in ('Ongoing'):
+        state = 'not_started'
+    elif registration.attended:
+        state = 'already'
+    else:
+        registration.attended = True
+        registration.save(update_fields=['attended'])
+        state = 'checked_in'
+
+    return render(request, 'events/checkin.html',{
+        'state':state,
+        'registration':registration,
+        'event':event,
+    })

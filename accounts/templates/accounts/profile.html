@@ -1,0 +1,62 @@
+{% extends "events/layout.html" %}
+{% block title %}My profile | CampusConnect{% endblock %}
+{% block content %}
+<section class="profile-head">
+    <span class="avatar-lg">{{ user.username|first|upper }}</span>
+    <div>
+        <h1>{{ user.get_full_name|default:user.username }}</h1>
+        <p class="muted">
+            @{{ user.username }} ·
+            <span class="tag">{{ profile.get_role_display }}</span>
+            · Joined {{ profile.created_at|date:"M Y" }}
+        </p>
+    </div>
+</section>
+
+<section class="stat-grid">
+    <div class="stat-card"><span class="stat-number">{{ stats.registered }}</span><span class="stat-label">Events registered</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.upcoming }}</span><span class="stat-label">Upcoming for me</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.attended }}</span><span class="stat-label">Events attended</span></div>
+    {% if profile.role == 'organizer' %}
+        <div class="stat-card"><span class="stat-number">{{ stats.events_created }}</span><span class="stat-label">Events I organize</span></div>
+    {% endif %}
+</section>
+
+<div class="profile-grid">
+    <section class="panel">
+        <h2>Personal details</h2>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button class="btn" type="submit">Save changes</button>
+        </form>
+    </section>
+
+    <aside class="panel">
+        <h2>Account</h2>
+        <p><a href="{% url 'password_change' %}">Change password</a></p>
+        <p><a href="{% url 'my_registrations' %}">My registrations</a></p>
+        {% if profile.role == 'organizer' %}
+            <p><a href="{% url 'organizer_dashboard' %}">Organizer dashboard</a></p>
+        {% else %}
+            <h3>Organizer access</h3>
+            {% if latest_request %}
+                <p>Latest request: <span class="tag">{{ latest_request.get_status_display }}</span></p>
+                <p><a href="{% url 'organizer_request_status' %}">View my requests</a></p>
+            {% else %}
+                <p class="muted">Want to run events? Ask the administrators for organizer access.</p>
+                <p><a href="{% url 'organizer_request' %}">Request organizer access</a></p>
+            {% endif %}
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}
+

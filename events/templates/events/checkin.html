@@ -1,0 +1,31 @@
+{% extends "events/layout.html" %}
+{% block title %}Check-in | CampusConnect{% endblock %}
+{% block content %}
+<section class="panel checkin">
+    {% if state == 'checked_in' %}
+        <h1 class="ok-text">✓ Checked in</h1>
+    {% elif state == 'already' %}
+        <h1>Already checked in</h1>
+    {% elif state == 'not_started' %}
+        <h1>Event has not started yet</h1>
+        <p class="muted">Attendance can only be recorded once the event begins.</p>
+    {% else %}
+        <h1>Not allowed</h1>
+        <p class="muted">Only the organizer of this event can check people in.</p>
+    {% endif %}
+
+    {% if state != 'forbidden' %}
+        <p class="checkin-name">
+            {{ registration.student.get_full_name|default:registration.student.username }}
+            {% if registration.student.profile.roll_number %}· Roll_no {{ registration.student.profile.roll_number }}{% endif %}
+        </p>
+    {% endif %}
+    <p class="muted">{{ event.title }}</p>
+
+    {% if state != 'forbidden' %}
+        <a class="btn" href="{% url 'event_attendees' event.id %}">View attendee list</a>
+    {% else %}
+        <a class="btn btn-outline" href="{% url 'home' %}">Back to home</a>
+    {% endif %}
+</section>
+{% endblock %}
