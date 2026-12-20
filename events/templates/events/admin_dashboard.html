@@ -1,0 +1,278 @@
+{% extends "layouts/base_admin.html" %}
+{% block title %}Admin Dashboard | CampusConnect{% endblock %}
+{% block content %}
+
+        <section class="dashboard-heading">
+            <div>
+                <p class="eyebrow">Administration</p>
+                <h1>Dashboard Overview</h1>
+                <p>Monitor campus events, registrations, approvals, and reports.</p>
+            </div>
+            <a class="primary-action"
+               href="{% url 'admin:events_event_changelist' %}">
+                Manage events
+            </a>
+        </section>
+
+        <section class="stat-grid" aria-label="Dashboard statistics">
+            {% include "components/_stat_tile.html" with label="Total Events" value=stats.total_events %}
+            {% include "components/_stat_tile.html" with label="Total Registrations" value=stats.total_registrations %}
+            {% include "components/_stat_tile.html" with label="Upcoming Events" value=stats.upcoming %}
+            {% include "components/_stat_tile.html" with label="Ongoing Events" value=stats.ongoing %}
+            {% include "components/_stat_tile.html" with label="Completed Events" value=stats.completed %}
+            {% include "components/_stat_tile.html" with label="Pending Approval" value=stats.pending_approval %}
+        </section>
+
+        <section class="approval-grid">
+            <article id="pending-approval" class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Event moderation</p>
+                        <h2>Pending Approval</h2>
+                    </div>
+                    <a href="{% url 'admin:events_event_changelist' %}?approval_status__exact=pending">
+                        Review All
+                    </a>
+                </div>
+
+                {% if pending_events %}
+                    <div class="table-scroll">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Organizer</th>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for event in pending_events %}
+                                    <tr>
+                                        <td>
+                                            <a href="{% url 'event_detail' event.id %}">
+                                                {{ event.title }}
+                                            </a>
+                                        </td>
+                                        <td>{{ event.organizer.username }}</td>
+                                        <td>{{ event.date|date:"M d, Y" }}</td>
+                                        <td>{{ event.category.name|default:"Uncategorized" }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <form method="POST"
+                                                      action="{% url 'approve_event' event.id %}"
+                                                      data-confirm-action
+                                                      data-confirm-title="Approve event?"
+                                                      data-confirm-text="This event will become visible to the public.">
+                                                    {% csrf_token %}
+                                                    <button class="action-button approve"
+                                                            type="submit">Approve</button>
+                                                </form>
+                                                <form method="POST"
+                                                      action="{% url 'reject_event' event.id %}"
+                                                      data-confirm-action
+                                                      data-confirm-title="Reject event?"
+                                                      data-confirm-text="This event will remain unavailable to the public.">
+                                                    {% csrf_token %}
+                                                    <button class="action-button reject"
+                                                            type="submit">Reject</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-copy">No events are waiting for approval.</p>
+                {% endif %}
+            </article>
+
+            <article class="dashboard-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Organizer access</p>
+                        <h2>Accounts Waiting</h2>
+                    </div>
+                    <a href="{% url 'admin:accounts_organizerrequest_changelist' %}">
+                        Review All
+                    </a>
+                </div>
+
+                {% if pending_organizer_requests %}
+                    <div class="table-scroll">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Reason</th>
+                                    <th>Request date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for organizer_request in pending_organizer_requests %}
+                                    <tr>
+                                        <td>{{ organizer_request.user.username }}</td>
+                                        <td class="reason-cell">{{ organizer_request.reason }}</td>
+                                        <td>{{ organizer_request.requested_at|date:"M d, Y" }}</td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <form method="POST"
+                                                      action="{% url 'approve_organizer_request' organizer_request.id %}"
+                                                      data-confirm-action
+                                                      data-confirm-title="Approve organizer?"
+                                                      data-confirm-text="This user will receive organizer access.">
+                                                    {% csrf_token %}
+                                                    <button class="action-button approve"
+                                                            type="submit">Approve</button>
+                                                </form>
+                                                <form method="POST"
+                                                      action="{% url 'reject_organizer_request' organizer_request.id %}"
+                                                      data-confirm-action
+                                                      data-confirm-title="Reject organizer request?"
+                                                      data-confirm-text="This request will be marked rejected.">
+                                                    {% csrf_token %}
+                                                    <button class="action-button reject"
+                                                            type="submit">Reject</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-copy">No organizer requests are waiting.</p>
+                {% endif %}
+            </article>
+        </section>
+
+        <section class="analytics-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Performance</p>
+                    <h2>Analytics</h2>
+                </div>
+                <a href="{% url 'admin:events_registration_changelist' %}">
+                    View registrations
+                </a>
+            </div>
+
+            <div class="chart-grid">
+                <article class="dashboard-panel chart-panel">
+                    <h3>Registrations by Category</h3>
+                    <canvas id="category-chart" aria-label="Registrations by category"></canvas>
+                </article>
+                <article class="dashboard-panel chart-panel">
+                    <h3>Registrations During Last 30 Days</h3>
+                    <canvas id="daily-chart" aria-label="Daily registrations"></canvas>
+                </article>
+                <article class="dashboard-panel chart-panel chart-panel-wide">
+                    <h3>Top 5 Events by Registrations</h3>
+                    <canvas id="top-events-chart"
+                            aria-label="Top events by registrations"></canvas>
+                </article>
+            </div>
+        </section>
+
+        <section id="reports" class="reports-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Data summary</p>
+                    <h2>Reports</h2>
+                </div>
+                <form class="report-filter" method="GET">
+                    <label>
+                        From
+                        <input type="date" name="date_from"
+                               value="{{ report_date_from }}">
+                    </label>
+                    <label>
+                        To
+                        <input type="date" name="date_to"
+                               value="{{ report_date_to }}">
+                    </label>
+                    <button type="submit">Apply</button>
+                </form>
+            </div>
+
+            <div class="report-stat-grid">
+                <article class="report-stat">
+                    <span>Total registrations</span>
+                    <strong>{{ reports.total }}</strong>
+                </article>
+                <article class="report-stat">
+                    <span>Events with participation</span>
+                    <strong>{{ reports.events_with_registrations }}</strong>
+                </article>
+                <article class="report-stat">
+                    <span>Attended registrations</span>
+                    <strong>{{ reports.attended }}</strong>
+                </article>
+                <article class="report-stat">
+                    <span>Attendance rate</span>
+                    <strong>{{ reports.attendance_rate }}%</strong>
+                </article>
+            </div>
+
+            <div class="report-grid">
+                <article class="dashboard-panel">
+                    <h3>Category-wise Registrations</h3>
+                    <div class="table-scroll">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Registrations</th>
+                                    <th>Attended</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in reports.category_rows %}
+                                    <tr>
+                                        <td>{{ row.event__category__name|default:"Uncategorized" }}</td>
+                                        <td>{{ row.total }}</td>
+                                        <td>{{ row.attended }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="3">No registrations in this range.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+
+                <article class="dashboard-panel">
+                    <h3>Most Popular Events</h3>
+                    <div class="table-scroll">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Registrations</th>
+                                    <th>Attended</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in reports.popular_events %}
+                                    <tr>
+                                        <td>{{ row.event__title }}</td>
+                                        <td>{{ row.total }}</td>
+                                        <td>{{ row.attended }}</td>
+                                    </tr>
+                                {% empty %}
+                                    <tr><td colspan="3">No registrations in this range.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+    {{ chart_data|json_script:"admin-dashboard-chart-data" }}
+    {% include "components/_modal_confirm.html" %}
+{% endblock %}

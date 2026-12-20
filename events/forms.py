@@ -2,9 +2,10 @@ from django import forms
 from .models import Event
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User 
-from accounts.models import UserProfile
+from ERS.accounts.models import UserProfile
 from datetime import datetime
 from django.utils import timezone
+from django_ckeditor_5.widgets import CKEditor5Widget
 
 class EventForm(forms.ModelForm):
     class Meta:
@@ -21,6 +22,7 @@ class EventForm(forms.ModelForm):
             'registration_deadline',
         ]
         widgets = {
+            'description': CKEditor5Widget(config_name='default'),
             'date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
             'end_time': forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'),
@@ -73,6 +75,21 @@ class EventForm(forms.ModelForm):
                     'registration_deadline',
                     'Registration deadline must be before the event starts.'
                 )
+        return cleaned_data
+
+
+class ReportRangeForm(forms.Form):
+    date_from = forms.DateField(required=False)
+    date_to = forms.DateField(required=False)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        date_from = cleaned_data.get('date_from')
+        date_to = cleaned_data.get('date_to')
+        if date_from and date_to and date_from > date_to:
+            raise forms.ValidationError(
+                'The start date must be on or before the end date.'
+            )
         return cleaned_data
         
 class RegisterForm(UserCreationForm):

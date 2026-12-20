@@ -1,4 +1,6 @@
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
+{% block extra_head %}{{ form.media }}{% endblock %}
+{% url 'event_list' as event_list_url %}
 
 {% block title %}
     {% if event %}Edit Event{% else %}Create Event{% endif %} | CampusConnect
@@ -23,13 +25,13 @@
             </div>
         {% endif %}
 
-        {{ form.as_p }}
+        {% for field in form %}
+            {% include "components/_form_field.html" with field=field %}
+        {% endfor %}
 
         <div class="filters">
-            <button class="btn" type="submit">
-                {% if event %}Save Changes{% else %}Create Event{% endif %}
-            </button>
-            <a class="btn btn-outline" href="{% url 'event_list' %}">Cancel</a>
+            {% include "components/_button.html" with label=event|yesno:"Save Changes,Create Event" type="submit" %}
+            {% include "components/_button.html" with href=event_list_url|default:"" label="Cancel" variant="button-secondary" %}
         </div>
     </form>
 </section>

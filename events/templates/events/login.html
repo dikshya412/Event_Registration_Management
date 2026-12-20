@@ -1,14 +1,14 @@
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
 
 {% block title %}Login | CampusConnect{% endblock %}
 
 {% block content %}
-<section class="panel" style="max-width: 500px; margin: 30px auto;">
+<section class="surface-card auth-card">
     <h1>Welcome Back</h1>
     <p class="muted">Log in to manage your campus events and registrations.</p>
 
     {% if error %}
-        <p role="alert" style="color: #b91c1c;">{{ error }}</p>
+        <p class="field-errors" role="alert">{{ error }}</p>
     {% endif %}
 
     <form method="POST">
@@ -26,9 +26,7 @@
                    autocomplete="current-password" required>
         </p>
 
-        <button class="btn" type="submit" style="width: 100%;">
-            Login
-        </button>
+        {% include "components/_button.html" with label="Login" type="submit" %}
     </form>
 
     <p>

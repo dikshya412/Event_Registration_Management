@@ -1,6 +1,64 @@
 from django.db import models
+from django.db.models import Count, Q
 from django.contrib.auth.models import User 
 from django.utils import timezone
+from django_ckeditor_5.fields import CKEditor5Field
+
+from .constants import ApprovalStatus, EventStatus
+from .sanitizers import sanitize_rich_text
+
+
+class EventQuerySet(models.QuerySet):
+    def public(self):
+        return self.filter(approval_status=ApprovalStatus.APPROVED)
+
+    def approved(self):
+        return self.public()
+
+    def pending(self):
+        return self.filter(approval_status=ApprovalStatus.PENDING)
+
+    def upcoming(self):
+        now = timezone.localtime()
+        today = now.date()
+        current_time = now.time()
+        return self.filter(end_time__isnull=False).filter(
+            Q(date__gt=today) |
+            Q(date=today, time__gt=current_time)
+        )
+
+    def ongoing(self):
+        now = timezone.localtime()
+        today = now.date()
+        current_time = now.time()
+        return self.filter(end_time__isnull=False).filter(
+            date=today,
+            time__lte=current_time,
+            end_time__gt=current_time,
+        )
+
+    def completed(self):
+        now = timezone.localtime()
+        today = now.date()
+        current_time = now.time()
+        return self.filter(end_time__isnull=False).filter(
+            Q(date__lt=today) |
+            Q(date=today, end_time__lt=current_time)
+        )
+
+    def unscheduled(self):
+        return self.filter(end_time__isnull=True)
+
+    def for_organizer(self, user):
+        return self.filter(organizer=user)
+
+    def with_registration_counts(self):
+        return self.annotate(taken=Count('registrations'))
+
+
+class EventManager(models.Manager.from_queryset(EventQuerySet)):
+    pass
+
 # Create your models here.
 class Category(models.Model):
     name = models.CharField(max_length=100,unique=True)
@@ -15,7 +73,7 @@ class Category(models.Model):
     
 class Event(models.Model):
     title = models.CharField(max_length=200)
-    description = models.TextField()
+    description = CKEditor5Field()
     date = models.DateField()
     time = models.TimeField()
     end_time = models.TimeField(null=True, blank=True)
@@ -36,11 +94,30 @@ class Event(models.Model):
         blank=True,
         help_text="Leave empty to close registration when the event starts."
     )
+    approval_status = models.CharField(
+        max_length=20,
+        choices=ApprovalStatus.choices,
+        default=ApprovalStatus.PENDING,
+        db_index=True,
+    )
+    objects = EventManager()
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=['approval_status', 'date'],
+                name='event_approval_date_idx',
+            ),
+            models.Index(
+                fields=['category', 'date'],
+                name='event_category_date_idx',
+            ),
+        ]
     
     @property
     def status(self):
         if self.end_time is None:
-            return 'Unscheduled'
+            return EventStatus.UNSCHEDULED
         current_tz = timezone.get_current_timezone()
         now = timezone.localtime()
 
@@ -53,10 +130,10 @@ class Event(models.Model):
             current_tz
         )
         if end < now:
-            return 'Completed'
+            return EventStatus.COMPLETED
         elif start <= now:
-            return 'Ongoing'
-        return 'Upcoming'
+            return EventStatus.ONGOING
+        return EventStatus.UPCOMING
 
     organizer = models.ForeignKey(
         User,
@@ -112,6 +189,10 @@ class Event(models.Model):
     
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        self.description = sanitize_rich_text(self.description)
+        super().save(*args, **kwargs)
 
 class Registration(models.Model):
     student = models.ForeignKey(

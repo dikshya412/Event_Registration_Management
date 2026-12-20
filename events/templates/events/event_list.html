@@ -1,4 +1,4 @@
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
 {% block title %}Events | CampusConnect{% endblock %}
 {% block content %}
 <div class="toolbar">
@@ -80,30 +80,14 @@
         {% endfor %}
     </div>
     {% if page.paginator.num_pages > 1 %}
-        <nav class="pagination" aria-label="Pages">
-            {% if page.has_previous %}
-                <a class="btn btn-outline" href="{% querystring page=page.previous_page_number %}">← Previous</a>
-            {% endif %}
-            <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-            {% if page.has_next %}
-                <a class="btn btn-outline" href="{% querystring page=page.next_page_number %}">Next →</a>
-            {% endif %}
-        </nav>
+        {% include "components/_pagination.html" with page=page %}
     {% endif %}
 {% else %}
-    <section class="panel empty-state">
-        <h2>No events found</h2>
-        <p class="muted">
-            {% if filters_active %}
-                Try a different search term or loosen the filters.
-            {% else %}
-                There are no upcoming events right now.
-            {% endif %}
-        </p>
-        {% if filters_active %}
-            <a class="btn btn-outline" href="{% url 'event_list' %}">Clear filters</a>
-        {% endif %}
-    </section>
+    {% if filters_active %}
+        {% include "components/_empty_state.html" with title="No events found" description="Try a different search term or loosen the filters." action_href=request.path action_label="Clear filters" %}
+    {% else %}
+        {% include "components/_empty_state.html" with title="No events found" description="There are no upcoming events right now." %}
+    {% endif %}
 {% endif %}
 
 {% endblock %}

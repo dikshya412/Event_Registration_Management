@@ -1,0 +1,7 @@
+<section class="surface-card empty-state">
+    <h2>{{ title }}</h2>
+    {% if description %}<p class="muted">{{ description }}</p>{% endif %}
+    {% if action_href %}
+        {% include "components/_button.html" with href=action_href label=action_label %}
+    {% endif %}
+</section>

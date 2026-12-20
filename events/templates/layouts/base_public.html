@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusConnect | Kailali Multiple Campus{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'events/style.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/pages/public.css' %}">
+    <script src="{% static 'events/theme.js' %}" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <header class="public-nav">
+        <div class="public-nav-inner">
+            <a class="public-brand" href="{% url 'home' %}">
+                CampusConnect
+            </a>
+            <form method="GET" action="{% url 'event_list' %}">
+                <input type="search" name="search"
+                       placeholder="Search campus events"
+                       aria-label="Search campus events">
+            </form>
+            <nav class="public-nav-links" aria-label="Main navigation">
+                <a href="{% url 'event_list' %}">Events</a>
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'organizer' %}
+                        <a href="{% url 'organizer_dashboard' %}">Organizer Dashboard</a>
+                    {% endif %}
+                    <a href="{% url 'my_registrations' %}">My registrations</a>
+                    {% if user.profile.role != 'organizer' %}
+                        <a href="{% url 'organizer_request' %}">
+                            Organizer access
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}">Create account</a>
+                {% endif %}
+                <button class="theme-toggle" type="button"
+                        data-theme-toggle>Dark mode</button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" class="public-main">
+        {% include "components/_messages.html" %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="public-footer">
+        <span>Kailali Multiple Campus, Dhangadhi</span>
+        <span>Campus Event Registration and Management System</span>
+    </footer>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

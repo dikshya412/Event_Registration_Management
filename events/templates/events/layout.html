@@ -38,7 +38,6 @@
                         <span class="user-name">{{ user.username }}</span>
                     </summary>
                     <div class="user-menu-panel">
-                        <a href="{% url 'profile' %}">My profile</a>
                         {% if user.profile.role != 'organizer' %}
                             <a href="{% url 'organizer_request' %}">Request organizer access</a>
                             <a href="{% url 'organizer_request_status' %}">My organizer requests</a>

@@ -1,10 +1,10 @@
 
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
 
 {% block title %}Create Account | CampusConnect{% endblock %}
 
 {% block content %}
-<section class="panel" style="max-width: 600px; margin: 30px auto;">
+<section class="surface-card auth-card">
     <h1>Create Your Account</h1>
     <p class="muted">Join your campus community and register for events.</p>
 
@@ -12,34 +12,15 @@
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-            <div role="alert" style="color: #b91c1c;">
+            <div class="field-errors" role="alert">
                 {{ form.non_field_errors }}
             </div>
         {% endif %}
 
-        <p>
-            {{ form.username.label_tag }}
-            {{ form.username }}
-            {{ form.username.errors }}
-        </p>
-
-        <p>
-            {{ form.email.label_tag }}
-            {{ form.email }}
-            {{ form.email.errors }}
-        </p>
-
-        <p>
-            {{ form.password1.label_tag }}
-            {{ form.password1 }}
-            {{ form.password1.errors }}
-        </p>
-
-        <p>
-            {{ form.password2.label_tag }}
-            {{ form.password2 }}
-            {{ form.password2.errors }}
-        </p>
+        {% include "components/_form_field.html" with field=form.username %}
+        {% include "components/_form_field.html" with field=form.email %}
+        {% include "components/_form_field.html" with field=form.password1 %}
+        {% include "components/_form_field.html" with field=form.password2 %}
 
         <div class="onboarding-field">
             <h3>What would you like to do on CampusConnect?</h3>
@@ -58,9 +39,7 @@
             {{ form.onboarding_preference.errors }}
         </div>
 
-        <button class="btn" type="submit" style="width: 100%;">
-            Create Account
-        </button>
+        {% include "components/_button.html" with label="Create Account" type="submit" %}
     </form>
 
     <p>

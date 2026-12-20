@@ -1,4 +1,5 @@
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
+{% url 'event_list' as event_list_url %}
 {% block title %}My Registered Events | CampusConnect{% endblock %}
 {% block content %}
 <div class="toolbar">
@@ -14,6 +15,7 @@
         {% for registration in registrations %}
             <article class="event-card">
                 <h2>{{ registration.event.title }}</h2>
+
                 <div class="event-meta">
                     <div>
                         <strong>Date:</strong>
@@ -41,10 +43,7 @@
 
                 <div class="card-actions">
                     <div class="filters">
-                        <a class="btn" href="{% url 'ticket' registration.id %}">
-                            View Ticket
-                        </a>
-                        <a class="btn btn-outline"
+                        <a class="btn"
                            href="{% url 'event_detail' registration.event.id %}">
                             View Event
                         </a>
@@ -63,10 +62,6 @@
         {% endfor %}
     </div>
 {% else %}
-    <section class="panel empty-state">
-        <h2>No registered events yet</h2>
-        <p class="muted">When you register for a campus event, it will appear here.</p>
-        <a class="btn" href="{% url 'event_list' %}">Explore Events</a>
-    </section>
+    {% include "components/_empty_state.html" with title="No registered events yet" description="When you register for a campus event, it will appear here." action_href=event_list_url action_label="Explore Events" %}
 {% endif %}
 {% endblock %}
