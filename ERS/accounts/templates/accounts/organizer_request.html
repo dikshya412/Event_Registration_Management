@@ -1,0 +1,23 @@
+{% extends "layouts/base_public.html" %}
+
+{% block title %}Organizer Request | CampusConnect{% endblock %}
+{% block content %}
+<section class="surface-card auth-card">
+    <h1>Become an Event Organizer</h1>
+    <p class="muted">
+        Tell us why you would like to organize campus events.
+        Your request will be reviewed by an administrator.
+    </p>
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            {% include "components/_form_field.html" with field=field %}
+        {% endfor %}
+        {% include "components/_button.html" with label="Submit Request" type="submit" %}
+    </form>
+    <p>
+        <a href="{% url 'event_list' %}">← Back to Events</a>
+    </p>
+</section>
+
+{% endblock %}

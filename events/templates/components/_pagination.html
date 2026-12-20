@@ -1,0 +1,17 @@
+<nav class="pagination" aria-label="Pages">
+    {% if page.has_previous %}
+        <a class="button button-secondary"
+           href="{% querystring page=page.previous_page_number %}">
+            Previous
+        </a>
+    {% endif %}
+    <span class="muted tabular">
+        Page {{ page.number }} of {{ page.paginator.num_pages }}
+    </span>
+    {% if page.has_next %}
+        <a class="button button-secondary"
+           href="{% querystring page=page.next_page_number %}">
+            Next
+        </a>
+    {% endif %}
+</nav>

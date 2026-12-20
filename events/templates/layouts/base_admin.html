@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusConnect Admin{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'events/admin_dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'events/css/pages/admin.css' %}">
+    <script src="{% static 'events/theme.js' %}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <script src="{% static 'events/admin_dashboard.js' %}" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#admin-main">Skip to main content</a>
+    <aside class="admin-sidebar" aria-label="Administration navigation">
+        <a class="admin-brand" href="{% url 'admin_dashboard' %}">
+            <span class="brand-icon">CE</span>
+            <span>Campus Events</span>
+        </a>
+        <nav class="admin-sidebar-nav">
+            <a href="{% url 'admin_dashboard' %}" class="active">Dashboard</a>
+            <a href="{% url 'admin:events_event_changelist' %}?approval_status__exact=pending">
+                Pending Events
+            </a>
+            <a href="{% url 'admin:accounts_organizerrequest_changelist' %}">
+                Organizer Requests
+            </a>
+            <a href="{% url 'admin_dashboard' %}#reports">Reports</a>
+            <a href="{% url 'admin:index' %}">Django Admin</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle>
+            Dark mode
+        </button>
+        <div class="admin-sidebar-profile">
+            <span class="admin-avatar">{{ user.username|first|upper }}</span>
+            <span>{{ user.username }}</span>
+        </div>
+    </aside>
+
+    <div class="admin-shell">
+        <header class="admin-mobile-header">
+            <button id="admin-sidebar-toggle" type="button"
+                    aria-label="Toggle administration navigation"
+                    aria-expanded="false">
+                &#9776;
+            </button>
+            <strong>CampusConnect Admin</strong>
+        </header>
+        <main id="admin-main" class="admin-main">
+            {% include "components/_messages.html" %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

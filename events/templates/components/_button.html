@@ -1,0 +1,7 @@
+{% if href %}
+    <a class="button {{ variant|default:'' }}" href="{{ href }}">{{ label }}</a>
+{% else %}
+    <button class="button {{ variant|default:'' }}" type="{{ type|default:'button' }}">
+        {{ label }}
+    </button>
+{% endif %}

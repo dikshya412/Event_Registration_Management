@@ -1,4 +1,5 @@
-{% extends "events/layout.html" %}
+{% extends "layouts/base_public.html" %}
+{% load events_filters %}
 {% block title %}{{ event.title }} | CampusConnect{% endblock %}
 {% block content %}
 <a class="link-underline back-link" href="{% url 'event_list' %}">All events</a>
@@ -10,7 +11,9 @@
         </div>
         <h1>{{ event.title }}</h1>
         <p class="muted">Organized by {{ event.organizer.username }}</p>
-        <p class="detail-description">{{ event.description|linebreaksbr }}</p>
+        <div class="detail-description prose">
+            {{ event.description|rich_text }}
+        </div>
     </article>
     <aside class="detail-side">
         <dl>

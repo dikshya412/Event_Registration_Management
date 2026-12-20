@@ -1,0 +1,29 @@
+{% load events_filters %}
+<a class="ticket-card" href="{% url 'event_detail' event.id %}">
+    <div class="ticket-tags">
+        {% if event.category %}
+            {% include "components/_badge.html" with label=event.category.name %}
+        {% endif %}
+        {% if event.is_full %}
+            {% include "components/_badge.html" with label="Full" variant="badge-danger" %}
+        {% elif event.status == 'Ongoing' %}
+            {% include "components/_badge.html" with label="Ongoing" variant="badge-success" %}
+        {% endif %}
+    </div>
+    <h3>{{ event.title }}</h3>
+    <p class="ticket-meta">
+        {{ event.date|date:"D, j M" }} ·
+        {{ event.time|time:"g:i A" }} · {{ event.venue }}
+    </p>
+    {% if event.description %}
+        <p class="ticket-excerpt">
+            {{ event.description|plain_text_excerpt:120 }}
+        </p>
+    {% endif %}
+    <div class="seat-bar seat-{{ event.fill_level }}">
+        <span style="width: {{ event.percent_full }}%"></span>
+    </div>
+    <p class="ticket-meta tabular">
+        {{ event.seats_taken }} of {{ event.capacity }} seats taken
+    </p>
+</a>
