@@ -31,7 +31,15 @@
             </dd>
         </dl>
         <div class="side-action">
-            {% if is_registered %}
+            {% if event.approval_status != 'approved' %}
+                <p class="side-note">
+                    {% if event.approval_status == 'pending' %}
+                        This event is awaiting approval.
+                    {% else %}
+                        This event was not approved.
+                    {% endif %}
+                </p>
+            {% elif is_registered %}
                 <p class="side-note ok">You are registered for this event.</p>
                 <a class="btn btn-block" href="{% url 'my_registrations' %}">View my registrations</a>
             {% elif event.is_full %}

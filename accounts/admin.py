@@ -30,20 +30,20 @@ class OrganizerRequestAdmin(admin.ModelAdmin):
 
         pending_requests = queryset.filter(status='pending')
 
+        from .services import approve_organizer_request
+
+        request_ids = list(
+            pending_requests.values_list('id', flat=True)
+        )
         with transaction.atomic():
-
-            for organizer_request in pending_requests:
-
-                profile, created = UserProfile.objects.get_or_create(
-                    user = organizer_request.user
-                )
-                profile.role = 'organizer'
-                profile.save()
-                
-                organizer_request.status = 'approved'
-                organizer_request.reviewed_at = timezone.now()
-                organizer_request.save()
-        self.message_user(request,f"{pending_requests.count()} pending request(s) approved.")
+            approved_count = sum(
+                approve_organizer_request(request_id)
+                for request_id in request_ids
+            )
+        self.message_user(
+            request,
+            f"{approved_count} pending request(s) approved."
+        )
             
 
     @admin.action(description='Reject selected requests')

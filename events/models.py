@@ -14,6 +14,12 @@ class Category(models.Model):
         return self.name
     
 class Event(models.Model):
+    APPROVAL_STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+    ]
+
     title = models.CharField(max_length=200)
     description = models.TextField()
     date = models.DateField()
@@ -35,6 +41,11 @@ class Event(models.Model):
         null=True,
         blank=True,
         help_text="Leave empty to close registration when the event starts."
+    )
+    approval_status = models.CharField(
+        max_length=20,
+        choices=APPROVAL_STATUS_CHOICES,
+        default='pending',
     )
     
     @property

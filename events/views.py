@@ -24,14 +24,19 @@ def home(request):
     today = timezone.localdate()
 
     # Annotate seats taken once, so cards don't query per event
-    open_events = Event.objects.select_related('category', 'organizer').annotate(
+    open_events = Event.objects.filter(
+        approval_status='approved'
+    ).select_related('category', 'organizer').annotate(
         taken=Count('registrations')
     ).filter(date__gte=today).order_by('date', 'time')
 
     upcoming = [e for e in open_events if e.status in ('Upcoming', 'Ongoing')]
 
     categories = Category.objects.annotate(
-        event_count=Count('events', filter=Q(events__date__gte=today))
+        event_count=Count(
+            'events',
+            filter=Q(events__date__gte=today, events__approval_status='approved')
+        )
     ).filter(event_count__gt=0).order_by('-event_count', 'name')
 
     return render(request, 'events/home.html', {
@@ -52,7 +57,9 @@ def event_list(request):
     date_to = request.GET.get('date_to','')
     sort = request.GET.get('sort','soonest')
 
-    events = Event.objects.select_related('category', 'organizer').annotate(
+    events = Event.objects.filter(
+        approval_status='approved'
+    ).select_related('category', 'organizer').annotate(
         taken=Count('registrations')
     )
     if search:
@@ -127,6 +134,12 @@ def event_detail(request, event_id):
         Event.objects.select_related('category', 'organizer'),
         id=event_id
     )
+    if (
+        event.approval_status != 'approved'
+        and request.user != event.organizer
+        and not request.user.is_staff
+    ):
+        raise Http404
     is_registered = False
     if request.user.is_authenticated:
         is_registered = Registration.objects.filter(
@@ -140,6 +153,7 @@ def event_detail(request, event_id):
             taken=Count('registrations')
         ).filter(
             category=event.category,
+            approval_status='approved',
             date__gte=timezone.localdate()
         ).exclude(id=event.id).order_by('date', 'time')
         related = [e for e in candidates if e.status in ('Upcoming', 'Ongoing')][:3]
@@ -249,6 +263,8 @@ def user_login(request):
         )
         if user is not None:
             login(request, user)
+            if user.is_staff:
+                return redirect('admin_dashboard')
             return redirect('event_list')
         return render(request, 'events/login.html', {
             'error': 'Invalid username or password.'
@@ -273,6 +289,11 @@ def event_register(request, event_id):
             Event.objects.select_for_update(),
             id=event_id
         )
+        if event.approval_status != 'approved':
+            if request.user != event.organizer and not request.user.is_staff:
+                raise Http404
+            messages.error(request, 'This event is not approved for registration.')
+            return redirect('event_detail', event_id=event.id)
         # already registered?
         if Registration.objects.filter(student=request.user, event=event).exists():
             messages.info(request, 'You are already registered for this event.')

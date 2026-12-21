@@ -43,6 +43,7 @@
                         <th>Date</th>
                         <th>Venue</th>
                         <th>Status</th>
+                        <th>Approval</th>
                         <th>Registrations</th>
                         <th>Actions</th>
                     </tr>
@@ -55,6 +56,11 @@
                         <td>{{ event.venue }}</td>
                         <td>
                             <span class="status status-{{ event.status|lower }}">{{ event.status }}</span>
+                        </td>
+                        <td>
+                            <span class="status status-{{ event.approval_status }}">
+                                {{ event.get_approval_status_display }}
+                            </span>
                         </td>
                         <td>{{ event.registration_count }}</td>
                         <td class="table-actions">

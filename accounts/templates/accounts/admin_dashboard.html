@@ -1,0 +1,119 @@
+{% extends "events/layout.html" %}
+{% block title %}Admin Dashboard | CampusConnect{% endblock %}
+{% block content %}
+
+<div class="admin-dashboard">
+<div class="toolbar admin-dashboard-heading">
+    <div>
+        <p class="admin-eyebrow">CampusConnect overview</p>
+        <h1>Admin dashboard</h1>
+        <p class="muted">A snapshot of events, registrations, and organizer requests across campus.</p>
+    </div>
+    <a class="btn" href="{% url 'admin:index' %}">Open Django admin</a>
+</div>
+
+<section class="stat-grid" aria-label="Platform statistics">
+    <div class="stat-card">
+        <span class="stat-number">{{ total_events }}</span>
+        <span class="stat-label">Total events</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ total_users }}</span>
+        <span class="stat-label">Accounts</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-number">{{ total_registrations }}</span>
+        <span class="stat-label">Registrations</span>
+    </div>
+    <div class="stat-card admin-pending-stat">
+        <span class="stat-number">{{ pending_requests }}</span>
+        <span class="stat-label">Organizer requests awaiting review</span>
+    </div>
+</section>
+
+<section class="admin-shortcuts" aria-label="Management shortcuts">
+    <a class="admin-shortcut" href="{% url 'admin:events_event_changelist' %}">
+        <span class="admin-shortcut-icon" aria-hidden="true">E</span>
+        <span><strong>Manage events</strong><small>Review and update campus events</small></span>
+        <span class="admin-shortcut-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="admin-shortcut" href="{% url 'admin:auth_user_changelist' %}">
+        <span class="admin-shortcut-icon" aria-hidden="true">U</span>
+        <span><strong>Manage accounts</strong><small>View student and organizer accounts</small></span>
+        <span class="admin-shortcut-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="admin-shortcut" href="{% url 'admin:accounts_organizerrequest_changelist' %}?status__exact=pending">
+        <span class="admin-shortcut-icon" aria-hidden="true">R</span>
+        <span><strong>Review requests</strong><small>{{ pending_requests }} pending organizer request{{ pending_requests|pluralize }}</small></span>
+        <span class="admin-shortcut-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+</section>
+
+<div class="admin-dashboard-panels">
+    <section class="panel" aria-labelledby="recent-events-heading">
+        <div class="admin-panel-heading">
+            <div>
+                <h2 id="recent-events-heading">Recent events</h2>
+                <p class="muted">The latest events added to CampusConnect.</p>
+            </div>
+            <a href="{% url 'admin:events_event_changelist' %}">All events</a>
+        </div>
+        {% if recent_events %}
+            <div class="table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Organizer</th>
+                            <th>Registrations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in recent_events %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'event_detail' event.id %}">{{ event.title }}</a>
+                                <span class="admin-table-note">{{ event.date|date:"M d, Y" }}</span>
+                            </td>
+                            <td>{{ event.organizer.username }}</td>
+                            <td>{{ event.registration_count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state"><p class="muted">No events have been created yet.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="pending-requests-heading">
+        <div class="admin-panel-heading">
+            <div>
+                <h2 id="pending-requests-heading">Organizer requests</h2>
+                <p class="muted">Requests waiting for staff review.</p>
+            </div>
+            <a href="{% url 'admin:accounts_organizerrequest_changelist' %}?status__exact=pending">Review all</a>
+        </div>
+        {% if recent_requests %}
+            <div class="admin-request-list">
+                {% for organizer_request in recent_requests %}
+                <article class="admin-request">
+                    <div class="admin-request-avatar" aria-hidden="true">{{ organizer_request.user.username|first|upper }}</div>
+                    <div class="admin-request-details">
+                        <strong>{{ organizer_request.user.get_full_name|default:organizer_request.user.username }}</strong>
+                        <p>{{ organizer_request.reason|truncatechars:90 }}</p>
+                        <span class="admin-table-note">Submitted {{ organizer_request.requested_at|date:"M d, Y" }}</span>
+                    </div>
+                    <span class="status status-pending">Pending</span>
+                </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state"><p class="muted">You're all caught up. No requests are awaiting review.</p></div>
+        {% endif %}
+    </section>
+</div>
+</div>
+
+{% endblock %}

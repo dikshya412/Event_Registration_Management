@@ -1,0 +1,154 @@
+{% extends "events/layout.html" %}
+{% block title %}Admin Dashboard | CampusConnect{% endblock %}
+{% block body_class %}admin-dashboard{% endblock %}
+{% block content %}
+<div class="admin-dashboard-content">
+    <header class="dashboard-heading">
+        <div>
+            <p class="dashboard-eyebrow">CampusConnect overview</p>
+            <h1>Admin dashboard</h1>
+            <p class="dashboard-subtitle">A snapshot of events, registrations, and items awaiting review.</p>
+        </div>
+    </header>
+
+    <section class="dashboard-stats" aria-label="Platform statistics">
+        <article class="dashboard-stat"><strong>{{ total_events }}</strong><span>Total events</span></article>
+        <article class="dashboard-stat"><strong>{{ total_registrations }}</strong><span>Total registrations</span></article>
+        <article class="dashboard-stat"><strong>{{ upcoming_events }}</strong><span>Upcoming</span></article>
+        <article class="dashboard-stat"><strong>{{ ongoing_events }}</strong><span>Ongoing</span></article>
+        <article class="dashboard-stat"><strong>{{ completed_events }}</strong><span>Completed</span></article>
+        <article class="dashboard-stat dashboard-stat-pending"><strong>{{ pending_events_count }}</strong><span>Pending approval</span></article>
+    </section>
+
+    <section class="dashboard-waiting-grid" aria-label="Waiting for review">
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>Accounts waiting</h2>
+                    <p>Organizer requests awaiting staff review.</p>
+                </div>
+                <a href="{% url 'admin:accounts_organizerrequest_changelist' %}?status__exact=pending">Review all</a>
+            </div>
+            {% for organizer_request in recent_requests %}
+                <div class="waiting-item">
+                    <div class="waiting-details">
+                        <strong>{{ organizer_request.user.get_full_name|default:organizer_request.user.username }}</strong>
+                        <span>{{ organizer_request.reason|truncatechars:80 }}</span>
+                        <small>Requested {{ organizer_request.requested_at|date:"M j, Y" }}</small>
+                    </div>
+                    <form method="post" action="{% url 'approve_organizer' organizer_request.id %}">
+                        {% csrf_token %}
+                        <button class="dashboard-approve" type="submit">Approve</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="dashboard-empty">No organizer requests are waiting for review.</p>
+            {% endfor %}
+        </article>
+
+        <article class="dashboard-panel">
+            <div class="dashboard-panel-heading">
+                <div>
+                    <h2>Events waiting</h2>
+                    <p>Events that need approval before they are listed.</p>
+                </div>
+                <a href="{% url 'admin:events_event_changelist' %}?approval_status__exact=pending">Review all</a>
+            </div>
+            {% for event in pending_events %}
+                <div class="waiting-item">
+                    <div class="waiting-details">
+                        <strong>{{ event.title }}</strong>
+                        <span>By {{ event.organizer.get_full_name|default:event.organizer.username }}</span>
+                        <small>{{ event.date|date:"M j, Y" }}</small>
+                    </div>
+                    <form method="post" action="{% url 'approve_event' event.id %}">
+                        {% csrf_token %}
+                        <button class="dashboard-approve" type="submit">Approve</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="dashboard-empty">No events are waiting for approval.</p>
+            {% endfor %}
+        </article>
+    </section>
+
+    <section class="dashboard-chart-grid" aria-label="Registration analytics">
+        <article class="dashboard-panel dashboard-chart-panel">
+            <h2>Registrations per category</h2>
+            {% if category_chart_labels %}
+                <div class="chart-container"><canvas id="category-chart" aria-label="Bar chart of registrations per category"></canvas></div>
+            {% else %}
+                <p class="dashboard-empty">No category registration data yet.</p>
+            {% endif %}
+        </article>
+        <article class="dashboard-panel dashboard-chart-panel">
+            <h2>Registrations per day</h2>
+            {% if recent_registration_count %}
+                <div class="chart-container"><canvas id="daily-chart" aria-label="Line chart of registrations for the last 30 days"></canvas></div>
+            {% else %}
+                <p class="dashboard-empty">No registrations in the last 30 days.</p>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="dashboard-panel dashboard-chart-panel dashboard-top-chart">
+        <h2>Top 5 events by registrations</h2>
+        {% if top_event_labels %}
+            <div class="chart-container chart-container-wide"><canvas id="top-events-chart" aria-label="Horizontal bar chart of the top five events by registrations"></canvas></div>
+        {% else %}
+            <p class="dashboard-empty">No event registration data yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ category_chart_labels|json_script:"category-chart-labels" }}
+{{ category_chart_data|json_script:"category-chart-data" }}
+{{ daily_chart_labels|json_script:"daily-chart-labels" }}
+{{ daily_chart_data|json_script:"daily-chart-data" }}
+{{ top_event_labels|json_script:"top-event-labels" }}
+{{ top_event_data|json_script:"top-event-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartColors = { main: '#24566A', accent: '#4D9AA8', grid: '#E4ECEE' };
+    const chartData = (id) => JSON.parse(document.getElementById(id).textContent);
+    const axisOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { color: chartColors.grid }, ticks: { color: chartColors.main } },
+            y: { beginAtZero: true, grid: { color: chartColors.grid }, ticks: { color: chartColors.main, precision: 0 } }
+        }
+    };
+    {% if category_chart_labels %}
+    new Chart(document.getElementById('category-chart'), {
+        type: 'bar',
+        data: { labels: chartData('category-chart-labels'), datasets: [{ data: chartData('category-chart-data'), backgroundColor: chartColors.main, borderRadius: 5 }] },
+        options: axisOptions
+    });
+    {% endif %}
+    {% if recent_registration_count %}
+    new Chart(document.getElementById('daily-chart'), {
+        type: 'line',
+        data: { labels: chartData('daily-chart-labels'), datasets: [{ data: chartData('daily-chart-data'), borderColor: chartColors.main, backgroundColor: 'rgba(77,154,168,.16)', fill: true, tension: .3, pointRadius: 2 }] },
+        options: axisOptions
+    });
+    {% endif %}
+    {% if top_event_labels %}
+    new Chart(document.getElementById('top-events-chart'), {
+        type: 'bar',
+        data: { labels: chartData('top-event-labels'), datasets: [{ data: chartData('top-event-data'), backgroundColor: chartColors.accent, borderRadius: 5 }] },
+        options: {
+            ...axisOptions,
+            indexAxis: 'y',
+            scales: {
+                x: { beginAtZero: true, grid: { color: chartColors.grid }, ticks: { color: chartColors.main, precision: 0 } },
+                y: { grid: { display: false }, ticks: { color: chartColors.main } }
+            }
+        }
+    });
+    {% endif %}
+</script>
+{% endblock %}
