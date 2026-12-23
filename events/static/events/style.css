@@ -697,3 +697,22 @@ body {
 @media (max-width: 500px) {
     .form-grid { grid-template-columns: 1fr; }
 }
+
+/* ===== Admin pages ===== */
+
+.stat-grid-auto { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 800px) { .stat-grid-auto { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat-alert { border-color: var(--accent); background: #FFF8E6; }
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.rank-list { margin: 0; padding-left: 20px; }
+.rank-list li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.rank-list li:last-child { border-bottom: 0; }
+.rank-list .muted { float: right; font-size: 13px; }
+.bar-row { display: grid; grid-template-columns: 110px 1fr 28px; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; }
+.inline-form { display: flex; gap: 8px; flex-wrap: nowrap; }
+.btn-small { padding: 6px 12px; font-size: 13px; }
+.reason-cell { white-space: normal !important; min-width: 220px; max-width: 360px; }
+
+@media (max-width: 800px) {
+    .admin-grid { grid-template-columns: 1fr; }
+}

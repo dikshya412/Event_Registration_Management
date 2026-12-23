@@ -1,0 +1,105 @@
+{% extends "events/layout.html" %}
+{% block title %}Admin | CampusConnect{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1>Admin Overview</h1>
+        <p class="muted">System activity across CampusConnect.</p>
+    </div>
+    <div class="filters">
+        <a class="btn" href="{% url 'admin_users' %}">Manage users</a>
+        <a class="btn btn-outline" href="{% url 'admin:index' %}">Django admin site</a>
+    </div>
+</div>
+
+<section class="stat-grid stat-grid-auto">
+    <div class="stat-card"><span class="stat-number">{{ stats.users }}</span><span class="stat-label">Total users</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.students }}</span><span class="stat-label">Students</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.organizers }}</span><span class="stat-label">Organizers</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.events }}</span><span class="stat-label">Events</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.upcoming }}</span><span class="stat-label">Upcoming or ongoing</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.registrations }}</span><span class="stat-label">Registrations</span></div>
+    <div class="stat-card"><span class="stat-number">{{ stats.attended }}</span><span class="stat-label">Marked attended</span></div>
+    <div class="stat-card {% if pending %}stat-alert{% endif %}"><span class="stat-number">{{ pending|length }}</span><span class="stat-label">Pending requests</span></div>
+</section>
+
+<section class="panel">
+    <h2>Organizer requests waiting for review</h2>
+    {% if pending %}
+        <div class="table-wrap">
+            <table class="dashboard-table">
+                <thead><tr><th>Student</th><th>Reason</th><th>Requested</th><th>Decision</th></tr></thead>
+                <tbody>
+                {% for req in pending %}
+                    <tr>
+                        <td><strong>{{ req.user.username }}</strong><br><span class="muted">{{ req.user.email|default:"no email" }}</span></td>
+                        <td class="reason-cell">{{ req.reason|truncatechars:160 }}</td>
+                        <td>{{ req.requested_at|date:"M d, Y" }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'organizer_request_review' req.id %}" class="inline-form">
+                                {% csrf_token %}
+                                <button class="btn btn-small" name="action" value="approve" type="submit">Approve</button>
+                                <button class="btn btn-small btn-outline" name="action" value="reject" type="submit"
+                                        onclick="return confirm('Reject this request?');">Reject</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No pending requests. 🎉</p>
+    {% endif %}
+</section>
+
+<div class="admin-grid">
+    <section class="panel">
+        <h2>Most popular events</h2>
+        {% if popular %}
+            <ol class="rank-list">
+                {% for e in popular %}
+                    <li>
+                        <a href="{% url 'event_detail' e.id %}">{{ e.title }}</a>
+                        <span class="muted">{{ e.taken }} of {{ e.capacity }} seats</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p class="muted">No events yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2>Events by category</h2>
+        {% for c in categories %}
+            <div class="bar-row">
+                <span>{{ c.name }}</span>
+                <div class="seat-bar"><span style="width: {{ c.width }}%"></span></div>
+                <strong>{{ c.n }}</strong>
+            </div>
+        {% empty %}
+            <p class="muted">No categories yet. Add some in the Django admin site.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="panel">
+    <h2>Newest members</h2>
+    <div class="table-wrap">
+        <table class="dashboard-table">
+            <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+            <tbody>
+            {% for u in recent_users %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email|default:"—" }}</td>
+                    <td><span class="tag">{{ u.profile.get_role_display }}</span></td>
+                    <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
