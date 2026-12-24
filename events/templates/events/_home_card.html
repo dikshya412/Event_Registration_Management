@@ -1,7 +1,11 @@
 {% load static %}
 <a class="home-card" href="{% url 'event_detail' event.id %}">
     <div class="home-card-media">
-        <img src="{% static 'events/event-thumb.jpg' %}" alt="">
+       {% if event.image %}
+            <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% else %}
+            <img src="{% static 'events/campus.jpg' %}" alt="{{ event.title }}">
+        {% endif %}
         <div class="home-card-date">
             <strong>{{ event.date|date:"j" }}</strong>
             <span>{{ event.date|date:"M"|upper }}</span>

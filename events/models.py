@@ -17,6 +17,11 @@ class Category(models.Model):
 class Event(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
+    image = models.ImageField(
+        upload_to='event_images/',
+        blank= True,
+        null = True
+    )
     date = models.DateField()
     time = models.TimeField()
     end_time = models.TimeField(null=True, blank=True)

@@ -162,7 +162,7 @@ def event_create(request):
         return redirect('event_list')
     
     if request.method == 'POST':
-        form = EventForm(request.POST)
+        form = EventForm(request.POST, request.FILES)
         if form.is_valid():
             event = form.save(commit=False)
             event.organizer = request.user
@@ -189,7 +189,7 @@ def event_update(request, event_id):
         )
 
     if request.method == 'POST':
-        form = EventForm(request.POST, instance=event)
+        form = EventForm(request.POST, request.FILES, instance=event)
         if form.is_valid():
             form.save()
             return redirect('event_detail', event_id=event.id)
@@ -259,7 +259,7 @@ def user_login(request):
 # for logout
 def user_logout(request):
     logout(request)
-    return redirect('event_list')
+    return redirect('home')
 
 # for registration 
 @login_required

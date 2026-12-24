@@ -821,3 +821,736 @@ h1, h2, h3 { color: var(--ink); }
     .home-hero-text { padding: 24px 20px; }
     .brand-logo { height: 38px; }
 }
+
+/* Event listing card images */
+.event-card-media {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+}
+
+.event-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Event detail image */
+.event-detail-image {
+    width: 100%;
+    max-height: 420px;
+    overflow: hidden;
+    border-radius: 14px;
+    margin-bottom: 24px;
+}
+
+.event-detail-image img {
+    width: 100%;
+    max-height: 420px;
+    height: auto;
+    object-fit: cover;
+    display: block;
+}
+
+/* =====================================================
+   CAMPUSLY — EVENTS LISTING REDESIGN
+===================================================== */
+
+.events-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.events-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 26px;
+}
+
+.events-heading h1 {
+    font-size: clamp(30px, 4vw, 40px);
+    margin: 5px 0;
+    letter-spacing: -1px;
+}
+
+.events-heading p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.events-eyebrow,
+.registration-eyebrow {
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.events-create-btn {
+    white-space: nowrap;
+    padding: 12px 20px;
+}
+
+/* Filter panel */
+
+.events-filter-panel {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 18px rgb(3 27 78 / 3%);
+}
+
+.events-filter-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.events-search-field {
+    grid-column: span 2;
+}
+
+.events-filter-form .field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.events-filter-form input,
+.events-filter-form select {
+    width: 100%;
+    height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #DCE3F0;
+    border-radius: 9px;
+    background: #FAFBFE;
+    font-size: 14px;
+}
+
+.events-filter-form input:focus,
+.events-filter-form select:focus {
+    background: #fff;
+    border-color: var(--accent);
+    outline: 2px solid #DCE8FD;
+}
+
+.events-filter-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.events-filter-actions .btn {
+    padding: 11px 22px;
+}
+
+.events-results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.events-results-heading h2 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.events-results-heading p {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 4px 0 0;
+}
+
+/* Event cards */
+
+.events-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.catalog-event-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 3px 14px rgb(3 27 78 / 4%);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.catalog-event-card:hover {
+    text-decoration: none;
+    color: var(--text);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgb(3 27 78 / 10%);
+}
+
+.catalog-event-image {
+    position: relative;
+    width: 100%;
+    height: 205px;
+    overflow: hidden;
+    background: #EAF0FA;
+}
+
+.catalog-event-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+
+.catalog-event-card:hover .catalog-event-image img {
+    transform: scale(1.04);
+}
+
+.catalog-date-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 55px;
+    padding: 7px 10px;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+}
+
+.catalog-date-badge strong {
+    font-size: 23px;
+    line-height: 1.1;
+}
+
+.catalog-date-badge span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.catalog-image-status {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-full {
+    background: #FEE2E2;
+    color: #B4233D;
+}
+
+.status-live {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+.catalog-event-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 17px;
+}
+
+.catalog-event-category {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 25px;
+}
+
+.catalog-weekday {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.catalog-event-content h3 {
+    font-size: 19px;
+    margin: 12px 0 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.catalog-event-meta {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 17px;
+}
+
+.catalog-event-meta p {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.meta-icon {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.catalog-seat-section {
+    margin-top: auto;
+    padding-top: 13px;
+    border-top: 1px solid #EDF0F6;
+}
+
+.catalog-seat-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.catalog-seat-label span {
+    color: var(--muted);
+}
+
+.catalog-seat-label strong {
+    color: var(--ink);
+}
+
+.catalog-seat-section .seat-text {
+    margin-top: 7px;
+}
+
+.catalog-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #EDF0F6;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.catalog-arrow {
+    font-size: 19px;
+    transition: transform .2s ease;
+}
+
+.catalog-event-card:hover .catalog-arrow {
+    transform: translateX(4px);
+}
+
+/* Empty state */
+
+.events-empty-state {
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 55px 20px;
+}
+
+.events-empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--accent);
+    font-size: 25px;
+}
+
+.events-empty-state h2 {
+    margin: 14px 0 6px;
+}
+
+.events-empty-state p {
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+.events-pagination {
+    margin: 32px 0;
+}
+
+.events-pagination span {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   CAMPUSLY — EVENT DETAIL REDESIGN
+===================================================== */
+
+.event-detail-page {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.detail-back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detail-back-link:hover {
+    color: var(--accent);
+}
+
+.detail-heading {
+    margin-bottom: 22px;
+}
+
+.detail-heading h1 {
+    font-size: clamp(30px, 4vw, 43px);
+    letter-spacing: -1px;
+    margin: 12px 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.detail-organizer {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+}
+
+.detail-organizer strong {
+    color: var(--ink);
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 28px;
+    align-items: start;
+}
+
+.detail-content {
+    min-width: 0;
+}
+
+.detail-cover-image {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #EAF0FA;
+    border-radius: 16px;
+    margin-bottom: 26px;
+}
+
+.detail-cover-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-description-section,
+.detail-information {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.detail-description-section h2,
+.detail-information h2 {
+    font-size: 20px;
+    margin: 0 0 14px;
+}
+
+.detail-description {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.detail-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.detail-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.detail-info-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--accent);
+    font-size: 18px;
+}
+
+.detail-info-item div {
+    min-width: 0;
+}
+
+.detail-info-item small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+.detail-info-item strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* Registration card */
+
+.detail-registration-card {
+    position: sticky;
+    top: 22px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 23px;
+    box-shadow: 0 5px 20px rgb(3 27 78 / 5%);
+}
+
+.detail-registration-card h2 {
+    font-size: 22px;
+    margin: 5px 0 22px;
+}
+
+.registration-info {
+    padding: 13px 0;
+    border-bottom: 1px solid #EDF0F6;
+}
+
+.registration-info span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.registration-info strong {
+    display: block;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.registration-seats {
+    padding: 17px 0;
+}
+
+.registration-seats-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.registration-seats-heading span {
+    color: var(--muted);
+}
+
+.registration-seats-heading strong {
+    color: var(--ink);
+}
+
+.registration-seats p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
+.registration-action {
+    border-top: 1px solid #EDF0F6;
+    padding-top: 18px;
+    margin-top: 4px;
+}
+
+.registration-action .btn {
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.detail-organizer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 23px;
+    margin-top: 28px;
+}
+
+.detail-organizer-actions h2 {
+    font-size: 18px;
+    margin: 0 0 4px;
+}
+
+.detail-organizer-actions p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.related-events-section {
+    margin-top: 42px;
+}
+
+
+/* =====================================================
+   RESPONSIVE DESIGN
+===================================================== */
+
+@media (max-width: 1000px) {
+    .events-catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .detail-layout {
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 800px) {
+    .detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-registration-card {
+        position: static;
+    }
+
+    .events-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .events-search-field {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .events-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .events-create-btn {
+        width: 100%;
+    }
+
+    .events-filter-panel {
+        padding: 16px;
+    }
+
+    .events-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .events-search-field {
+        grid-column: auto;
+    }
+
+    .events-filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .events-filter-actions .btn {
+        width: 100%;
+    }
+
+    .events-catalog-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .catalog-event-image {
+        height: 215px;
+    }
+
+    .detail-info-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .detail-description-section,
+    .detail-information {
+        padding: 18px;
+    }
+
+    .detail-registration-card {
+        padding: 19px;
+    }
+
+    .detail-organizer-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .detail-organizer-actions .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .detail-organizer-actions .filters .btn {
+        width: 100%;
+    }
+}
+
+.bi {
+    display: inline-block;
+    margin-right: 5px;
+    color: var(--accent);
+    vertical-align: -1px;
+}
+
+.ticket-meta .bi {
+    font-size: 14px;
+}

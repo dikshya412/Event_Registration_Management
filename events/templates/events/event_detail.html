@@ -1,73 +1,212 @@
 {% extends "events/layout.html" %}
+{% load static %}
 {% block title %}{{ event.title }} | Campusly{% endblock %}
 {% block content %}
-<a class="link-underline back-link" href="{% url 'event_list' %}">All events</a>
-<div class="detail-grid">
-    <article class="detail-main">
+
+<div class="event-detail-page">
+    <a class="detail-back-link" href="{% url 'event_list' %}">
+        ← Back to all events
+    </a>
+
+    <div class="detail-heading">
         <div class="ticket-tags">
-            {% if event.category %}<span class="tag">{{ event.category.name }}</span>{% endif %}
-            <span class="tag tag-{{ event.status|lower }}">{{ event.status }}</span>
-        </div>
-        <h1>{{ event.title }}</h1>
-        <p class="muted">Organized by {{ event.organizer.username }}</p>
-        <p class="detail-description">{{ event.description|linebreaksbr }}</p>
-    </article>
-    <aside class="detail-side">
-        <dl>
-            <dt>When</dt>
-            <dd>
-                {{ event.date|date:"l, j F Y" }}<br>
-                {{ event.time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}
-            </dd>
-            <dt>Where</dt>
-            <dd>{{ event.venue }}</dd>
-            <dt>Registration closes</dt>
-            <dd>{{ event.registration_closes_at|date:"j M Y, g:i A" }}</dd>
-            <dt>Seats</dt>
-            <dd>
-                <div class="seat-bar seat-{{ event.fill_level }}"><span style="width: {{ event.percent_full }}%"></span></div>
-                <strong>{{ event.seats_left }} left</strong>
-                <span class="muted">({{ event.seats_taken }} of {{ event.capacity }} taken)</span>
-            </dd>
-        </dl>
-        <div class="side-action">
-            {% if is_registered %}
-                <p class="side-note ok">You are registered for this event.</p>
-                <a class="btn btn-block" href="{% url 'my_registrations' %}">View my registrations</a>
-            {% elif event.is_full %}
-                <p class="side-note">This event is full. No seats are left.</p>
-            {% elif not event.is_registration_open %}
-                <p class="side-note">Registration for this event is closed.</p>
-            {% elif user.is_authenticated %}
-                <form method="POST" action="{% url 'event_register' event.id %}">
-                    {% csrf_token %}
-                    <button class="btn btn-block" type="submit">Register for event</button>
-                </form>
-            {% else %}
-                <a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to register</a>
-                <p class="side-sub">New here? <a href="{% url 'register' %}">Create an account</a></p>
+            {% if event.category %}
+                <span class="tag">{{ event.category.name }}</span>
             {% endif %}
+
+            <span class="tag tag-{{ event.status|lower }}">
+                {{ event.status }}
+            </span>
         </div>
-    </aside>
+
+        <h1>{{ event.title }}</h1>
+
+        <p class="detail-organizer">
+            Organized by <strong>{{ event.organizer.username }}</strong>
+        </p>
+    </div>
+
+    <div class="detail-layout">
+        <main class="detail-content">
+            <div class="detail-cover-image">
+                {% if event.image %}
+                    <img src="{{ event.image.url }}" alt="{{ event.title }}">
+                {% else %}
+                    <img src="{% static 'events/campus.jpg' %}" alt="{{ event.title }}">
+                {% endif %}
+            </div>
+
+            <section class="detail-description-section">
+                <h2>About this event</h2>
+                <div class="detail-description">
+                    {{ event.description|linebreaksbr }}
+                </div>
+            </section>
+
+            <section class="detail-information">
+                <h2>Event information</h2>
+                <div class="detail-info-grid">
+                    <div class="detail-info-item">
+                        <span class="detail-info-icon">▣</span>
+                        <div>
+                            <small>Date</small>
+                            <strong>{{ event.date|date:"l, j F Y" }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span class="detail-info-icon">◷</span>
+                        <div>
+                            <small>Time</small>
+                            <strong>
+                                {{ event.time|time:"g:i A" }}{% if event.end_time %} – {{ event.end_time|time:"g:i A" }}{% endif %}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span class="detail-info-icon">⌖</span>
+                        <div>
+                            <small>Venue</small>
+                            <strong>{{ event.venue }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-info-item">
+                        <span class="detail-info-icon">♙</span>
+                        <div>
+                            <small>Organizer</small>
+                            <strong>{{ event.organizer.username }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <aside class="detail-registration-card">
+            <span class="registration-eyebrow">EVENT REGISTRATION</span>
+            <h2>Event details</h2>
+            <div class="registration-info">
+                <span>When</span>
+                <strong>
+                    {{ event.date|date:"l, j F Y" }}<br>
+                    {{ event.time|time:"g:i A" }}{% if event.end_time %} – {{ event.end_time|time:"g:i A" }}{% endif %}
+                </strong>
+            </div>
+
+            <div class="registration-info">
+                <span>Where</span>
+                <strong>{{ event.venue }}</strong>
+            </div>
+
+            <div class="registration-info">
+                <span>Registration closes</span>
+                <strong>{{ event.registration_closes_at|date:"j M Y, g:i A" }}</strong>
+            </div>
+
+            <div class="registration-seats">
+                <div class="registration-seats-heading">
+                    <span>Available seats</span>
+                    <strong>{{ event.seats_left }} left</strong>
+                </div>
+
+                <div class="seat-bar seat-{{ event.fill_level }}">
+                    <span style="width: {{ event.percent_full }}%"></span>
+                </div>
+
+                <p>{{ event.seats_taken }} of {{ event.capacity }} seats taken</p>
+            </div>
+
+            <div class="registration-action">
+                {% if is_registered %}
+                    <p class="side-note ok">
+                        You are registered for this event.
+                    </p>
+                    <a class="btn btn-block" href="{% url 'my_registrations' %}">
+                        View my registrations
+                    </a>
+
+                {% elif event.is_full %}
+                    <p class="side-note">
+                        This event is full. No seats are left.
+                    </p>
+
+                {% elif not event.is_registration_open %}
+                    <p class="side-note">
+                        Registration for this event is closed.
+                    </p>
+
+                {% elif user.is_authenticated %}
+
+                    <form method="POST" action="{% url 'event_register' event.id %}">
+                        {% csrf_token %}
+                        <button class="btn btn-block" type="submit">
+                            Register for event
+                        </button>
+                    </form>
+
+                {% else %}
+                    <a class="btn btn-block" href="{% url 'login' %}?next={{ request.path|urlencode }}">
+                        Log in to register
+                    </a>
+
+                    <p class="side-sub">
+                        New here?
+                        <a href="{% url 'register' %}">Create an account</a>
+                    </p>
+
+                {% endif %}
+            </div>
+        </aside>
+
+    </div>
+
+    {% if user == event.organizer %}
+        <section class="detail-organizer-actions">
+            <div>
+                <h2>Manage your event</h2>
+                <p>Update event information or manage attendees.</p>
+            </div>
+
+            <div class="filters">
+                <a class="btn" href="{% url 'event_update' event.id %}">
+                    Edit Event
+                </a>
+
+                <a class="btn btn-outline" href="{% url 'event_attendees' event.id %}">
+                    View Attendees
+                </a>
+
+                <a class="btn btn-outline" href="{% url 'event_delete' event.id %}">
+                    Delete Event
+                </a>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if related_events %}
+        <section class="section related-events-section">
+            <div class="section-head">
+                <div>
+                    <h2>More events to explore</h2>
+                    <p class="muted">Discover other events you might like.</p>
+                </div>
+
+                <a class="link-underline" href="{% url 'event_list' %}">
+                    All events →
+                </a>
+            </div>
+
+            <div class="events-catalog-grid">
+                {% for event in related_events %}
+                    {% include "events/_event_card.html" %}
+                {% endfor %}
+            </div>
+
+        </section>
+    {% endif %}
+
 </div>
-{% if user == event.organizer %}
-<section class="panel">
-    <h2>Organizer actions</h2>
-    <div class="filters">
-        <a class="btn" href="{% url 'event_update' event.id %}">Edit Event</a>
-        <a class="btn btn-outline" href="{% url 'event_attendees' event.id %}">View Attendees</a>
-        <a class="btn btn-outline" href="{% url 'event_delete' event.id %}">Delete Event</a>
-    </div>
-</section>
-{% endif %}
-{% if related_events %}
-<section class="section">
-    <h2>More in {{ event.category.name }}</h2>
-    <div class="ticket-grid">
-        {% for event in related_events %}
-            {% include "events/_event_card.html" %}
-        {% endfor %}
-    </div>
-</section>
-{% endif %}
+
 {% endblock %}

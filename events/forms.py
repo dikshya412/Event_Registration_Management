@@ -19,6 +19,7 @@ class EventForm(forms.ModelForm):
             'venue',
             'capacity',
             'registration_deadline',
+            'image',
         ]
         widgets = {
             'date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
