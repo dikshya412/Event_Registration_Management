@@ -20,4 +20,4 @@ local_settings.py
 .vscode/
 .idea/
 .DS_Store
-
+*.sqlite3

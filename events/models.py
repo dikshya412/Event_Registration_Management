@@ -13,6 +13,7 @@ class Category(models.Model):
     def __str__(self):  #controls what the dropdown shows,without it, you'd see "Category object(1)"
         return self.name
     
+    
 class Event(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()

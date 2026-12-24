@@ -1,21 +1,25 @@
 {% extends "events/layout.html" %}
-{% block title %}CampusConnect | Campus events at Kailali{% endblock %}
+{% load static %}
+{% block title %}Campusly | Discover. Register. Be Part.{% endblock %}
 {% block content %}
-<section class="hero">
-    <div class="hero-main">
-        <h1>What is happening at Kailali this week?</h1>
-        <p>Seminars, workshops, sports and cultural programs. Search, register and track your events in a few clicks.</p>
 
-        <form class="hero-search" method="GET" action="{% url 'event_list' %}">
-            <input type="search" name="search" placeholder="Try hackathon, workshop or seminar hall"
-                   aria-label="Search events">
+<section class="home-hero">
+    <div class="home-hero-text">
+        <h1>Campusly</h1>
+        <p class="home-tagline">Discover. Register. <span>Be Part.</span></p>
+        <p class="home-intro">Your one-stop platform for campus events, from workshops to cultural programs.</p>
+
+        <form class="home-search" method="GET" action="{% url 'event_list' %}">
+            <input type="search" name="search" placeholder="Search events or venues" aria-label="Search events">
             <button type="submit">Search</button>
         </form>
+
+        <a class="home-explore" href="{% url 'event_list' %}">Explore Events &rarr;</a>
+
         {% if categories %}
-            <p class="hero-label">Browse by category</p>
-            <div class="chips">
+            <div class="home-chips">
                 {% for cat in categories %}
-                    <a class="chip" href="{% url 'event_list' %}?category={{ cat.id }}">
+                    <a class="home-chip" href="{% url 'event_list' %}?category={{ cat.id }}">
                         {{ cat.name }} <span>{{ cat.event_count }}</span>
                     </a>
                 {% endfor %}
@@ -23,30 +27,13 @@
         {% endif %}
     </div>
 
-    <aside class="hero-side">
-        <h2>Coming up next</h2>
-        {% for event in coming_next %}
-            <a class="mini-ticket" href="{% url 'event_detail' event.id %}">
-                <div class="mini-date">
-                    <strong>{{ event.date|date:"j" }}</strong>
-                    <span>{{ event.date|date:"M"|upper }}</span>
-                </div>
-                <div class="mini-info">
-                    <strong>{{ event.title }}</strong>
-                    <span>{{ event.time|time:"g:i A" }}, {{ event.venue }}</span>
-                    <small>{% if event.is_full %}Full{% else %}{{ event.seats_left }} seats left{% endif %}</small>
-                </div>
-            </a>
-        {% empty %}
-            <p class="hero-empty">No upcoming events yet. Check back soon.</p>
-        {% endfor %}
-    </aside>
+    <img class="home-hero-image" src="{% static 'events/campus.jpg' %}" alt="Kailali Multiple Campus building">
 </section>
 
 <section class="section">
     <div class="section-head">
         <div>
-            <h2>Upcoming events</h2>
+            <h2 class="accent-title">Upcoming events</h2>
             <p class="muted">{{ upcoming_total }} event{{ upcoming_total|pluralize }} open on campus</p>
         </div>
         <a class="link-underline" href="{% url 'event_list' %}">See all events</a>
@@ -55,7 +42,7 @@
     {% if upcoming_events %}
         <div class="ticket-grid">
             {% for event in upcoming_events %}
-                {% include "events/_event_card.html" %}
+                {% include "events/_home_card.html" %}
             {% endfor %}
         </div>
     {% else %}
@@ -64,4 +51,20 @@
         </div>
     {% endif %}
 </section>
+
+<section class="features">
+    <div>
+        <h3>Easy Registration</h3>
+        <p>Sign up for events in just a few clicks.</p>
+    </div>
+    <div>
+        <h3>Connect with Community</h3>
+        <p>Be a part of campus life.</p>
+    </div>
+    <div>
+        <h3>Create &amp; Manage Events</h3>
+        <p>Organize events with organizer access.</p>
+    </div>
+</section>
+
 {% endblock %}
