@@ -33,7 +33,7 @@
                 {% endif %}
                 {% if user.is_staff %}
                     <a href="{% url 'admin_overview' %}">Admin</a>
-                {% endif %}
+                {% endif %} 
                 <a href="{% url 'my_registrations' %}"> My registrations </a>
 
                 <details class="user-menu">
@@ -47,9 +47,9 @@
                             <a href="{% url 'organizer_request' %}">Request organizer access</a>
                             <a href="{% url 'organizer_request_status' %}">My organizer requests</a>
                         {% endif %}
-                        {% if user.is_staff %}
+                        {% comment %} {% if user.is_staff %}
                             <a href="{% url 'admin:index' %}">Admin</a>
-                        {% endif %}
+                        {% endif %} {% endcomment %}
                         <a href="{% url 'logout' %}">Log out</a>
                     </div>
                 </details>
