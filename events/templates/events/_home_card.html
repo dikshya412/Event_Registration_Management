@@ -25,8 +25,11 @@
         </div>
         <h3>{{ event.title }}</h3>
         <p class="ticket-meta">
+            <i class="bi bi-clock"></i>
             {{ event.time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}
-            <br>{{ event.venue }}
+            <br>
+            <i class="bi bi-geo-alt"></i>
+            {{ event.venue }}
         </p>
         <div class="seat-bar seat-{{ event.fill_level }}">
             <span style="width: {{ event.percent_full }}%"></span>

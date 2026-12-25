@@ -47,7 +47,8 @@
                 <h2>Event information</h2>
                 <div class="detail-info-grid">
                     <div class="detail-info-item">
-                        <span class="detail-info-icon">▣</span>
+                        {% comment %} <span class="detail-info-icon">▣</span> {% endcomment %}
+                        <span class="detail-info-icon"><i class="bi bi-calendar-event"></i></span>
                         <div>
                             <small>Date</small>
                             <strong>{{ event.date|date:"l, j F Y" }}</strong>
@@ -55,7 +56,8 @@
                     </div>
 
                     <div class="detail-info-item">
-                        <span class="detail-info-icon">◷</span>
+                        {% comment %} <span class="detail-info-icon">◷</span> {% endcomment %}
+                        <span class="detail-info-icon"><i class="bi bi-clock"></i></span>
                         <div>
                             <small>Time</small>
                             <strong>
@@ -65,7 +67,8 @@
                     </div>
 
                     <div class="detail-info-item">
-                        <span class="detail-info-icon">⌖</span>
+                        {% comment %} <span class="detail-info-icon">⌖</span> {% endcomment %}
+                        <span class="detail-info-icon"><i class="bi bi-geo-alt"></i></span>
                         <div>
                             <small>Venue</small>
                             <strong>{{ event.venue }}</strong>
@@ -88,26 +91,27 @@
             <span class="registration-eyebrow">EVENT REGISTRATION</span>
             <h2>Event details</h2>
             <div class="registration-info">
-                <span>When</span>
+                <span><i class = "bi bi-calendar-event"></i> When</span>
                 <strong>
                     {{ event.date|date:"l, j F Y" }}<br>
+                    <i class=" bi bi-clock"></i>
                     {{ event.time|time:"g:i A" }}{% if event.end_time %} – {{ event.end_time|time:"g:i A" }}{% endif %}
                 </strong>
             </div>
 
             <div class="registration-info">
-                <span>Where</span>
+                <span><i class="bi bi-geo-alt"></i>Where</span>
                 <strong>{{ event.venue }}</strong>
             </div>
 
             <div class="registration-info">
-                <span>Registration closes</span>
+                <span><i class="bi bi-calendar-check"></i>Registration closes</span>
                 <strong>{{ event.registration_closes_at|date:"j M Y, g:i A" }}</strong>
             </div>
 
             <div class="registration-seats">
                 <div class="registration-seats-heading">
-                    <span>Available seats</span>
+                    <span><i class="bi bi-people"></i> Available seats</span>
                     <strong>{{ event.seats_left }} left</strong>
                 </div>
 
