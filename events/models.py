@@ -142,6 +142,10 @@ class Registration(models.Model):
             name='unique_student_event_registration'
         )
     ]
+    @property
+    def can_cancel(self):
+        # cancelling is only possible before the event starts
+        return timezone.now() < self.event.start_datetime 
 
     def __str__(self):
         return f"{self.student.username} - {self.event.title}"

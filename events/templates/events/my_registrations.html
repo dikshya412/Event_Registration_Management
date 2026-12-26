@@ -49,14 +49,16 @@
                             View Event
                         </a>
 
-                        <form method="POST"
-                              action="{% url 'cancel_registration' registration.id %}">
-                            {% csrf_token %}
-                            <button class="btn btn-outline" type="submit"
-                                    onclick="return confirm('Are you sure you want to cancel this registration?');">
-                                Cancel Registration
-                            </button>
-                        </form>
+                        {% if registration.can_cancel %}
+                            <form method="POST" action="{% url 'cancel_registration' registration.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline" type="submit"
+                                        onclick="return confirm('Are you sure you want to cancel this registration?');">
+                                    Cancel Registration
+                                </button>
+                            </form>
+                        {% endif %}
+                        
                     </div>
                 </div>
             </article>

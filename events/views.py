@@ -312,6 +312,12 @@ def cancel_registration(request, registration_id):
     )
 
     if request.method == 'POST':
+        if not registration.can_cancel:
+            messages.error(
+                request,"This event has already started, so the registration can no longer be cancelled."
+            )
+            return redirect('my_registrations')
+        
         registration.delete()
         messages.success(
             request,
