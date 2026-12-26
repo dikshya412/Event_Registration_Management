@@ -1,19 +1,62 @@
-# How to run the tests
+# Testing Guide
 
-## First time only
+## What we tested
+
+We used **Python, Playwright, pytest and Allure** for automation testing.
+
+| File | What it checks | Tests |
+|---|---|---|
+| `events/tests.py` | Main features: login, signup, search, registration, events, profile, admin | 26 |
+| `events/browser_rules.py` | Rules: things that should be blocked | 19 |
+
+**Total: 45 tests. Expected result: 42 passed, 3 failed.**
+
+## The 3 failures are real bugs
+
+1. A student can cancel a registration after the event has started.
+2. Signup accepts an email that is already used.
+3. A finished event says "has not started yet" when the ticket is scanned.
+
+## How to run
+
+You need Python 3.12 or newer. For the report, also install Node.js and Java.
+
+Open a terminal in the folder that has `manage.py`.
+
+### 1. Install (first time only)
+
 ```
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-test.txt
 python -m playwright install chromium
 ```
 
-## Run tests in the browser
+### 2. Watch the tests in the browser
+
 ```
-python -m pytest events/tests.py -v --headed --slowmo 500
+python -m pytest events/tests.py events/browser_rules.py -v --headed --slowmo 500
 ```
 
-## Allure report (needs Node.js and Java)
+### 3. Make the Allure report
+
+Run the tests:
+
 ```
-python -m pytest events/tests.py -v --alluredir=allure-results --clean-alluredir
+python -m pytest events/tests.py events/browser_rules.py --alluredir=allure-results --clean-alluredir
+```
+
+Open the report:
+
+```
 npx.cmd allure-commandline@2 serve allure-results
 ```
+
+Press `Ctrl + C` to close it. On Mac or Linux, use `npx` instead of `npx.cmd`.
+
+## How a test works
+
+1. **Prepare:** create a test user and event.
+2. **Act:** the browser clicks and types like a real user.
+3. **Check:** compare what appears with what we expect.
+
+The tests use a temporary database, so real data is not changed.
