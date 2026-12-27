@@ -1,5 +1,5 @@
 from django.utils import timezone 
-from django.http import HttpResponse
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404,redirect
 from .models import Event, Registration, Category
 from .forms import EventForm, RegisterForm
@@ -16,8 +16,18 @@ import qrcode.image.svg
 from django.core import signing
 from django.urls import reverse
 from django.http import Http404
+from django.utils.http import url_has_allowed_host_and_scheme
 
 # Create your views here.
+
+def _is_organizer(user):
+    # a user without a profile is treated as not an organizer
+    profile = getattr(user, 'profile', None)
+    return profile is not None and profile.role == 'organizer'
+
+def _can_manage(user, event):
+    # must own the event And still be an organizer
+    return event.organizer == user and _is_organizer(user)
 
 # homepage
 def home(request):
@@ -153,7 +163,7 @@ def event_detail(request, event_id):
 # for creating events - approved organizer only 
 @login_required
 def event_create(request):
-    if request.user.profile.role != 'organizer':
+    if not _is_organizer(request.user):
         messages.warning(
             request,
             "Only apprroved organizer can create events. "
@@ -183,8 +193,8 @@ def event_create(request):
 @login_required
 def event_update(request, event_id):
     event = get_object_or_404(Event, id=event_id)
-    if event.organizer != request.user:
-        return HttpResponse(
+    if not _can_manage(request.user, event):
+        return HttpResponseForbidden(
             "You are not allowed to edit this event."
         )
 
@@ -205,8 +215,8 @@ def event_update(request, event_id):
 @login_required
 def event_delete(request, event_id):
     event = get_object_or_404(Event, id=event_id)
-    if event.organizer != request.user:
-        return HttpResponse(
+    if not _can_manage(request.user, event):
+        return HttpResponseForbidden(
             "You are not allowed to delete this event."
         )
 
@@ -249,6 +259,14 @@ def user_login(request):
         )
         if user is not None:
             login(request, user)
+            # go back to the page the user wanted, only if it is on this site
+            next_url = request.GET.get('next', '')
+            if url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure()
+            ):
+                return redirect(next_url)
             return redirect('event_list')
         return render(request, 'events/login.html', {
             'error': 'Invalid username or password.'
@@ -332,8 +350,8 @@ def cancel_registration(request, registration_id):
 def event_attendees(request, event_id):
     event = get_object_or_404(Event, id=event_id)
 
-    if event.organizer != request.user:
-        return HttpResponse("You are not allowed to view these registrations.")
+    if not _can_manage(request.user, event):
+        return HttpResponseForbidden("You are not allowed to view these registrations.")
 
     # Attendance can only be recorded once the event has started
     can_mark = event.status in ('Ongoing', 'Completed')
@@ -416,14 +434,16 @@ def ticket_checkin(request, token):
     event = registration.event
 
     # verify organizer permission 
-    if event.organizer != request.user:
+    if not _can_manage(request.user, event):
         return render(request, 'events/checkin.html',{
             'state':'forbidden',
             'registration':registration,
             'event':event,
         }, status=403)
 
-    if event.status not in ('Ongoing'):
+    if event.status == 'Completed':
+        state = 'ended'
+    elif event.status !='Ongoing':
         state = 'not_started'
     elif registration.attended:
         state = 'already'

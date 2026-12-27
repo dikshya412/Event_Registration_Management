@@ -6,6 +6,9 @@
         <h1 class="ok-text">✓ Checked in</h1>
     {% elif state == 'already' %}
         <h1>Already checked in</h1>
+    {% elif state == 'ended' %}
+        <h1>Event has ended</h1>
+        <p class="muted">QR check-in is only open while the event is running.</p>
     {% elif state == 'not_started' %}
         <h1>Event has not started yet</h1>
         <p class="muted">Attendance can only be recorded once the event begins.</p>

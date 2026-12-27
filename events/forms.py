@@ -65,6 +65,9 @@ class EventForm(forms.ModelForm):
         event_date = cleaned_data.get('date')
         deadline = cleaned_data.get('registration_deadline')
 
+        if event_date and 'date' in self.changes_data and event_date < timezone.localdate():
+            self.add_error('date','Event date cannot be in the past.')
+
         if deadline and event_date and start_time:
             event_start = timezone.make_aware(
                 datetime.combine(event_date, start_time)
@@ -92,3 +95,9 @@ class RegisterForm(UserCreationForm):
             'password1',
             'password2',
         ]
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
