@@ -65,7 +65,7 @@ class EventForm(forms.ModelForm):
         event_date = cleaned_data.get('date')
         deadline = cleaned_data.get('registration_deadline')
 
-        if event_date and 'date' in self.changes_data and event_date < timezone.localdate():
+        if event_date and 'date' in self.changed_data and event_date < timezone.localdate():
             self.add_error('date','Event date cannot be in the past.')
 
         if deadline and event_date and start_time:
