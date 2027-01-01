@@ -50,7 +50,11 @@
                         {% comment %} {% if user.is_staff %}
                             <a href="{% url 'admin:index' %}">Admin</a>
                         {% endif %} {% endcomment %}
-                        <a href="{% url 'logout' %}">Log out</a>
+                        {% comment %} <a href="{% url 'logout' %}">Log out</a> {% endcomment %}
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="menu-logout">Log out</button>
+                        </form>
                     </div>
                 </details>
                 {% else %}

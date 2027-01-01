@@ -17,6 +17,7 @@ from django.core import signing
 from django.urls import reverse
 from django.http import Http404
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 # Create your views here.
 
@@ -275,8 +276,10 @@ def user_login(request):
     return render(request, 'events/login.html')
 
 # for logout
+@require_POST
 def user_logout(request):
     logout(request)
+    messages.success(request, "You have been logged out successfully.")
     return redirect('home')
 
 # for registration 

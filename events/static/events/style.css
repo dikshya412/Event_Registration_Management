@@ -1554,3 +1554,10 @@ h1, h2, h3 { color: var(--ink); }
 .ticket-meta .bi {
     font-size: 14px;
 }
+.user-menu-panel form { margin: 0; }
+.user-menu-panel .menu-logout {
+    display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 6px;
+    background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 700;
+    text-align: left; cursor: pointer;
+}
+.user-menu-panel .menu-logout:hover { background: var(--soft); color: var(--ink); }
