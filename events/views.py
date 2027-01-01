@@ -240,7 +240,13 @@ def register(request):
             )
             user.profile.save()
             login(request, user)
-            return redirect('event_list')
+            if user.profile.onboarding_preference == 'organize_events':
+                messages.info(
+                    request,
+                    'To create events, send a request for organizer access.'
+                )
+                return redirect('organizer_request')
+            return redirect('event_list')    
     else:
         form = RegisterForm()
 
