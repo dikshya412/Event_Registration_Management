@@ -1,0 +1,81 @@
+
+{% extends "events/layout.html" %}
+
+{% block title %}Create Account | Campusly{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width: 600px; margin: 30px auto;">
+    <h1>Create Your Account</h1>
+    <p class="muted">Join your campus community and register for events.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div role="alert" style="color: #b91c1c;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <p>
+            {{ form.username.label_tag }}
+            {{ form.username }}
+            <div style="color: #b91c1c;">
+            {{ form.username.errors }}
+            </div>
+        </p>
+
+        <p>
+            {{ form.email.label_tag }}
+            {{ form.email }}
+            <div style="color: #b91c1c;">
+            {{ form.email.errors }}
+            </div>
+        </p>
+
+        <p>
+            {{ form.password1.label_tag }}
+            {{ form.password1 }}
+            <div style="color: #b91c1c;">
+            {{ form.password1.errors }}
+            </div>
+        </p>
+
+        <p>
+            {{ form.password2.label_tag }}
+            {{ form.password2 }}
+            <div style="color: #b91c1c;">
+            {{ form.password2.errors }}
+            </div>
+        </p>
+
+        <div class="onboarding-field">
+            <h3>What would you like to do on Campusly?</h3>
+            <p class="muted">
+                Choose what interests you. You can explore other features later.
+            </p>
+
+            <div class="onboarding-options">
+                {% for radio in form.onboarding_preference %}
+                    <label class="onboarding-option">
+                        {{ radio.tag }}
+                        <span>{{ radio.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+            {{ form.onboarding_preference.errors }}
+        </div>
+
+        <button class="btn" type="submit" style="width: 100%;">
+            Create Account
+        </button>
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="{% url 'login' %}">Login</a>
+    </p>
+
+    <p><a href="{% url 'event_list' %}">← Back to Events</a></p>
+</section>
+{% endblock %}

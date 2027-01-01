@@ -1,0 +1,74 @@
+{% extends "events/layout.html" %}
+{% block title %}My Registered Events | Campusly{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1>My Registered Events</h1>
+        <p class="muted">Welcome, {{ request.user.username }}!</p>
+    </div>
+    <a class="btn" href="{% url 'event_list' %}">Browse Events</a>
+</div>
+
+{% if registrations %}
+    <div class="event-grid">
+        {% for registration in registrations %}
+            <article class="event-card">
+                <h2>{{ registration.event.title }}</h2>
+                <div class="event-meta">
+                    <div>
+                        <strong>Date:</strong>
+                        {{ registration.event.date|date:"M d, Y" }}
+                    </div>
+                    <div>
+                        <strong>Start:</strong>
+                        {{ registration.event.time|time:"g:i A" }}
+                    </div>
+                    {% if registration.event.end_time %}
+                        <div>
+                            <strong>End:</strong>
+                            {{ registration.event.end_time|time:"g:i A" }}
+                        </div>
+                    {% endif %}
+                    <div><strong>Venue:</strong> {{ registration.event.venue }}</div>
+                    <div>
+                        <strong>Registered on:</strong>
+                        {{ registration.registered_at|date:"M d, Y g:i A" }}
+                    </div>
+                </div>
+                {% if registration.attended %}
+                    <div><span class="status status-upcoming">Attended ✓</span></div>
+                {% endif %}
+
+                <div class="card-actions">
+                    <div class="filters">
+                        <a class="btn" href="{% url 'ticket' registration.id %}">
+                            View Ticket
+                        </a>
+                        <a class="btn btn-outline"
+                           href="{% url 'event_detail' registration.event.id %}">
+                            View Event
+                        </a>
+
+                        {% if registration.can_cancel %}
+                            <form method="POST" action="{% url 'cancel_registration' registration.id %}">
+                                {% csrf_token %}
+                                <button class="btn btn-outline" type="submit"
+                                        onclick="return confirm('Are you sure you want to cancel this registration?');">
+                                    Cancel Registration
+                                </button>
+                            </form>
+                        {% endif %}
+                        
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="panel empty-state">
+        <h2>No registered events yet</h2>
+        <p class="muted">When you register for a campus event, it will appear here.</p>
+        <a class="btn" href="{% url 'event_list' %}">Explore Events</a>
+    </section>
+{% endif %}
+{% endblock %}

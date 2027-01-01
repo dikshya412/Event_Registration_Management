@@ -1,0 +1,74 @@
+{% load static %}
+<a class="catalog-event-card" href="{% url 'event_detail' event.id %}">
+    <div class="catalog-event-image">
+        {% if event.image %}
+            <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% else %}
+            <img src="{% static 'events/campus.jpg' %}" alt="{{ event.title }}">
+        {% endif %}
+
+        <div class="catalog-date-badge">
+            <strong>{{ event.date|date:"j" }}</strong>
+            <span>{{ event.date|date:"M"|upper }}</span>
+        </div>
+
+        {% if event.is_full %}
+            <span class="catalog-image-status status-full">Full</span>
+        {% elif event.status == 'Ongoing' %}
+            <span class="catalog-image-status status-live">Ongoing</span>
+        {% endif %}
+
+    </div>
+
+    <div class="catalog-event-content">
+        <div class="catalog-event-category">
+            {% if event.category %}
+                <span class="tag">{{ event.category.name }}</span>
+            {% endif %}
+
+            <span class="catalog-weekday">{{ event.date|date:"D" }}</span>
+        </div>
+
+        <h3>{{ event.title }}</h3>
+
+        <div class="catalog-event-meta">
+            <p class="ticket-meta">
+                <i class="bi bi-clock"></i>
+                {{ event.time|time:"g:i A" }}
+                {% if event.end_time %}
+                    to {{ event.end_time|time:"g:i A" }}
+                {% endif %}
+                <br>
+                <i class="bi bi-geo-alt"></i>
+                {{ event.venue }}
+            </p>
+        </div>
+
+        <div class="catalog-seat-section">
+            <div class="catalog-seat-label">
+                <span>Seat availability</span>
+                <strong>{{ event.seats_taken }}/{{ event.capacity }}</strong>
+            </div>
+
+            <div class="seat-bar seat-{{ event.fill_level }}">
+                <span style="width: {{ event.percent_full }}%"></span>
+            </div>
+
+            <p class="seat-text">
+                {% if event.is_full %}
+                    No seats remaining
+                {% else %}
+                    {{ event.seats_left }} seats remaining
+                {% endif %}
+            </p>
+
+        </div>
+
+        <div class="catalog-card-footer">
+            <span>View event details</span>
+            <span class="catalog-arrow">→</span>
+        </div>
+
+    </div>
+
+</a>

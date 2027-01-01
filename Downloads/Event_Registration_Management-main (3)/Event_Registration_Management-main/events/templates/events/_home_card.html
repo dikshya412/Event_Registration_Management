@@ -1,0 +1,39 @@
+{% load static %}
+<a class="home-card" href="{% url 'event_detail' event.id %}">
+    <div class="home-card-media">
+       {% if event.image %}
+            <img src="{{ event.image.url }}" alt="{{ event.title }}">
+        {% else %}
+            <img src="{% static 'events/campus.jpg' %}" alt="{{ event.title }}">
+        {% endif %}
+        <div class="home-card-date">
+            <strong>{{ event.date|date:"j" }}</strong>
+            <span>{{ event.date|date:"M"|upper }}</span>
+            <small>{{ event.date|date:"D" }}</small>
+        </div>
+    </div>
+    <div class="home-card-body">
+        <div class="ticket-tags">
+            {% if event.category %}
+               <span class="tag">{{ event.category.name }}</span>
+            {% endif %}
+            {% if event.is_full %}
+                <span class="tag tag-full">Full</span>
+            {% elif event.status == 'Ongoing' %}
+                <span class="tag tag-ongoing">Ongoing</span>
+            {% endif %}
+        </div>
+        <h3>{{ event.title }}</h3>
+        <p class="ticket-meta">
+            <i class="bi bi-clock"></i>
+            {{ event.time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}
+            <br>
+            <i class="bi bi-geo-alt"></i>
+            {{ event.venue }}
+        </p>
+        <div class="seat-bar seat-{{ event.fill_level }}">
+            <span style="width: {{ event.percent_full }}%"></span>
+        </div>
+        <p class="seat-text">{{ event.seats_taken }} of {{ event.capacity }} seats taken</p>
+    </div>
+</a>

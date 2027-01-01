@@ -1,0 +1,35 @@
+{% extends "events/layout.html" %}
+{% block title %}
+    {% if event %}Edit Event{% else %}Create Event{% endif %} | Campusly
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1>{% if event %}Edit Event{% else %}Create an Event{% endif %}</h1>
+        <p class="muted">Fill in the details below.</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'event_list' %}">← Back to Events</a>
+</div>
+
+<section class="panel">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="panel" role="alert">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {{ form.as_p }}
+
+        <div class="filters">
+            <button class="btn" type="submit">
+                {% if event %}Save Changes{% else %}Create Event{% endif %}
+            </button>
+            <a class="btn btn-outline" href="{% url 'event_list' %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

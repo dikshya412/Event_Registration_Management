@@ -1,0 +1,65 @@
+{% extends "events/layout.html" %}
+{% block title %}Event Attendees | Campusly{% endblock %}
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1>Event Attendees</h1>
+        <p class="muted">{{ event.title }}</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'event_detail' event.id %}">
+        ← Back to Event
+    </a>
+</div>
+
+<section class="panel">
+    <h2>Registered Students</h2>
+    <p>
+        <strong>Registered:</strong> {{ registrations.count }}
+        &nbsp;·&nbsp;
+        <strong>Attended:</strong> {{ attended_count }}
+    </p>
+
+    {% if not can_mark %}
+        <p class="muted">Attendance can be recorded once the event has started.</p>
+    {% endif %}
+
+    {% if registrations %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Registration Date</th>
+                            <th>Attended</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for registration in registrations %}
+                            <tr>
+                                <td>{{ registration.student.username }}</td>
+                                <td>{{ registration.student.email|default:"Not provided" }}</td>
+                                <td>{{ registration.registered_at|date:"M d, Y g:i A" }}</td>
+                                <td>
+                                    <input type="checkbox" name="attended"
+                                           value="{{ registration.id }}"
+                                           style="width:auto"
+                                           {% if registration.attended %}checked{% endif %}
+                                           {% if not can_mark %}disabled{% endif %}>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if can_mark %}
+                <p><button class="btn" type="submit">Save Attendance</button></p>
+            {% endif %}
+        </form>
+    {% else %}
+        <p class="muted">No students have registered for this event yet.</p>
+    {% endif %}
+</section>
+{% endblock %}
