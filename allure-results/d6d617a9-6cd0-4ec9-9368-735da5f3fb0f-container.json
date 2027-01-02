@@ -1,0 +1,1 @@
+{"uuid": "1a8f24f8-1419-4a4e-81d7-b7b40cbc810f", "children": ["b20e74f7-3d32-474d-918f-215ab44975f7"], "befores": [{"name": "_django_clear_site_cache", "status": "passed", "start": 1798904326069, "stop": 1798904326070}], "afters": [{"name": "_django_clear_site_cache::<lambda>", "start": 1798904330311}], "start": 1798904326069, "stop": 1798904330312}

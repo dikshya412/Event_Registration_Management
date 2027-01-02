@@ -1,0 +1,1 @@
+{"uuid": "3982b613-3c12-40c1-90d4-46ba18bb1caf", "children": ["2835928e-15ae-4635-ae25-b8a5a28c2269"], "befores": [{"name": "_dj_autoclear_mailbox", "status": "passed", "start": 1798904225100, "stop": 1798904225101}], "afters": [{"name": "_dj_autoclear_mailbox::<lambda>", "start": 1798904228111}], "start": 1798904225100, "stop": 1798904228111}

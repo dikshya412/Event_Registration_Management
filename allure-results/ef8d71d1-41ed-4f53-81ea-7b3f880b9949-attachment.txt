@@ -1,0 +1,1 @@
+[33mWARNING [0m django.request:log.py:283 Forbidden: /events/checkin/OQ:1xk1Bj:NInH4wdB8Cj39X1k9Q0fLXF35A26Ybj9G5pM10RE5Mc/
