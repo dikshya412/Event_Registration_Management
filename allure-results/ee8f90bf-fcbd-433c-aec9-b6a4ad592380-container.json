@@ -1,0 +1,1 @@
+{"uuid": "c6e48275-a21a-4866-8c70-5de3243b0cb6", "children": ["02659a9f-d50c-4b00-8295-9ebd1946e2ed"], "befores": [{"name": "_django_db_marker", "status": "passed", "start": 1798904353500, "stop": 1798904353500}], "afters": [{"name": "_django_db_marker::<lambda>", "start": 1798904355896}], "start": 1798904353500, "stop": 1798904355896}

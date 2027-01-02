@@ -229,7 +229,7 @@ def test_logout(page: Page, live_server, student):
     open_as(page, live_server, "mamta")
 
     page.locator(".user-menu summary").click()      # open the user menu
-    page.get_by_role("link", name="Log out").click()
+    page.get_by_role("button", name="Log out").click()
 
     expect(page.get_by_role("link", name="Log in", exact=True)).to_be_visible()
 

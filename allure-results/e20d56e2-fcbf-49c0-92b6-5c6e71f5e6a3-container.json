@@ -1,0 +1,1 @@
+{"uuid": "c54ae1eb-4639-4e95-9da4-26c466f9f896", "children": ["9431df4e-120b-4682-b6e6-56502c1fbf26"], "befores": [{"name": "transactional_db", "status": "passed", "start": 1798904238700, "stop": 1798904238700}], "afters": [{"name": "transactional_db::<lambda>", "start": 1798904244044}], "start": 1798904238700, "stop": 1798904244044}

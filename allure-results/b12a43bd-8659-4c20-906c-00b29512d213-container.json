@@ -1,0 +1,1 @@
+{"uuid": "246d7890-1494-4e25-b0dc-8f50d3cee0e4", "children": ["beb6ca3d-da19-4b0f-ad3b-62995095f096"], "befores": [{"name": "ongoing_registration", "status": "passed", "start": 1798904287998, "stop": 1798904287999}], "afters": [{"name": "ongoing_registration::<lambda>", "start": 1798904289434}], "start": 1798904287998, "stop": 1798904289435}
